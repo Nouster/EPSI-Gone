@@ -73,7 +73,7 @@ Ce module ouvre un fil rouge de l'année : **comment une entreprise décide de c
 
 ### Gouvernance et management
 
-| | Gouvernance | Management |
+| Aspect | Gouvernance | Management |
 | --- | --- | --- |
 | Qui | Conseil, direction générale, comités | DSI, responsables d'équipes |
 | Quoi | Évaluer, diriger, surveiller (EDM) | Planifier, construire, exécuter, surveiller |

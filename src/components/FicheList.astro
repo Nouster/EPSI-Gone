@@ -1,103 +1,87 @@
 ---
-import { url, KIND_LABEL, weekTitle, type Fiche } from '../lib/content';
+import { url, ficheMeta, checklistCount, weekTitle, KIND_LABEL, type Fiche, type Week } from '../lib/content';
 interface Props {
   fiches: Fiche[];
+  weeks: Week[];
   showWeek?: boolean;
+  headingLevel?: 'h2' | 'h3';
 }
-const { fiches, showWeek = false } = Astro.props;
+const { fiches, weeks, showWeek = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
 ---
 
-<ul class="fiches">
+<ul class="fiche-list">
   {
-    fiches.map((f) => (
-      <li data-fiche={f.id}>
-        <a href={url(`/fiches/${f.id}/`)}>
-          <span class="top">
-            <span class="module">{showWeek ? weekTitle(f.data.week) : f.data.moduleTitle}</span>
-            {f.data.kind !== 'cours' && (
-              <span class="chip" data-kind={f.data.kind}>
-                {KIND_LABEL[f.data.kind]}
-              </span>
-            )}
-          </span>
-          <span class="title">{f.data.title}</span>
-          <span class="summary">{f.data.summary}</span>
-          <span class="status" data-status>
-            {f.data.quiz.length ? `Quiz de ${f.data.quiz.length} questions` : 'Checklist'}
-          </span>
-        </a>
-      </li>
-    ))
+    fiches.map((f) => {
+      const week = weeks.find((w) => w.data.start === f.data.week)!;
+      return (
+        <li data-fiche={f.id} data-kind={f.data.kind} data-total={f.data.kind === 'projet' ? checklistCount(f) : f.data.quiz.length}>
+          <div class="main">
+            <H class="title">
+              <a href={url(`/fiches/${f.id}/`)}>{f.data.title}</a>
+            </H>
+            <p class="meta">
+              {showWeek && <>{weekTitle(f.data.week)}. </>}
+              {f.data.kind !== 'cours' && <>{KIND_LABEL[f.data.kind]}. </>}
+              {ficheMeta(f, week)}
+            </p>
+          </div>
+          <p class="status" data-status>
+            {f.data.kind === 'projet' ? 'Pas commencée' : f.data.quiz.length ? 'Quiz pas commencé' : 'À lire'}
+          </p>
+        </li>
+      );
+    })
   }
 </ul>
 
 <script>
-  import { readProgress } from '../scripts/progress';
-  const p = readProgress();
-  document.querySelectorAll<HTMLElement>('[data-fiche]').forEach((li) => {
-    const r = p[li.dataset.fiche!];
-    if (!r) return;
-    li.dataset.done = '';
-    const s = li.querySelector('[data-status]');
-    if (s) s.textContent = `Quiz fait : ${r.score}/${r.total}`;
+  import { readProgress, readChecklists } from '../scripts/progress';
+  const quiz = readProgress();
+  const checks = readChecklists();
+  const tick =
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
+  document.querySelectorAll<HTMLElement>('.fiche-list li').forEach((li) => {
+    const id = li.dataset.fiche!;
+    const s = li.querySelector<HTMLElement>('[data-status]')!;
+    if (li.dataset.kind === 'projet') {
+      const done = (checks[id] ?? []).length;
+      const total = Number(li.dataset.total);
+      if (done) {
+        s.innerHTML = done === total ? `${tick}Checklist complète` : `${done} sur ${total} cochés`;
+        if (done === total) s.dataset.state = 'done';
+      }
+    } else if (quiz[id]) {
+      const r = quiz[id];
+      s.innerHTML = `${tick}Quiz terminé, ${r.score} sur ${r.total}`;
+      s.dataset.state = 'done';
+    }
   });
 </script>
 
 <style>
-  .fiches {
+  .fiche-list {
     list-style: none;
-    margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-    gap: 1rem;
+    border-top: 1px solid var(--border);
   }
-  a {
-    height: 100%;
+  li {
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.25rem 1.25rem 1rem;
-    text-decoration: none;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-left: 5px solid var(--line);
-    border-radius: var(--r-s);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border);
   }
-  a:hover {
-    border-color: var(--line);
-  }
-  li[data-done] a {
-    border-left-color: var(--ok);
-  }
-  .top {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    align-items: baseline;
-  }
-  .module {
-    font-size: var(--t-0);
-    color: var(--ink-soft);
-    font-weight: 700;
+  .main {
+    flex: 1 1 26rem;
   }
   .title {
-    font-family: var(--font-display);
-    font-size: var(--t-2);
-    font-weight: 700;
-    line-height: 1.15;
+    font-size: 1.1rem;
   }
-  .summary {
-    color: var(--ink-soft);
-    font-size: 0.95rem;
-    flex: 1;
-  }
-  .status {
-    font-size: var(--t-0);
-    font-weight: 700;
-    color: var(--line);
-  }
-  li[data-done] .status {
-    color: var(--ok);
+  .meta {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--muted);
   }
 </style>

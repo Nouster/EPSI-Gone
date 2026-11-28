@@ -1,38 +1,29 @@
 ---
 import Base from '../../layouts/Base.astro';
 import FicheList from '../../components/FicheList.astro';
-import { getFiches, groupByModule, url } from '../../lib/content';
+import { getFiches, getWeeks, groupByModule, url } from '../../lib/content';
 
 export async function getStaticPaths() {
   return groupByModule(await getFiches()).map((m) => ({ params: { module: m.module }, props: m }));
 }
 const { title, fiches } = Astro.props;
+const weeks = await getWeeks();
 ---
 
 <Base title={title} current="modules">
-  <div class="wrap page">
-    <a class="back" href={url('/modules/')}>Tous les modules</a>
+  <main id="contenu" class="wrap page">
+    <nav aria-label="Fil d'Ariane" class="crumbs">
+      <ol><li><a href={url('/')}>Accueil</a></li><li><a href={url('/modules/')}>Modules</a></li><li aria-current="page">{title}</li></ol>
+    </nav>
     <h1>{title}</h1>
-    <FicheList fiches={fiches} showWeek />
-  </div>
+    <p class="lede muted">{fiches.length} fiche{fiches.length > 1 ? 's' : ''}, dans l'ordre des séances.</p>
+    <div class="list"><FicheList fiches={fiches} weeks={weeks} showWeek headingLevel="h2" /></div>
+  </main>
 </Base>
 
 <style>
-  .page {
-    padding-top: 2rem;
-  }
-  .back {
-    font-weight: 700;
-    color: var(--line);
-    font-size: var(--t-0);
-  }
-  h1 {
-    font-size: clamp(2.25rem, 6vw, 4rem);
-    font-stretch: 78%;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin: 0.75rem 0 2rem;
-    line-height: 1;
-    max-width: 22ch;
-  }
+  .page { padding-top: 2rem; }
+  h1 { margin-top: 1rem; max-width: 30ch; }
+  .lede { margin-top: 0.6rem; font-size: 1.1rem; }
+  .list { margin-top: 2rem; }
 </style>

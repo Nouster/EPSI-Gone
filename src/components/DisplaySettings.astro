@@ -1,0 +1,334 @@
+---
+// Panneau « Affichage et accessibilité ».
+// Les réglages sont appliqués sur <html> (attributs data-*) et enregistrés
+// dans le navigateur. Le script en <head> (Base.astro) les réapplique avant
+// l'affichage de chaque page, pour éviter tout flash.
+type Opt = { value: string; label: string; hint?: string };
+const groups: { key: string; legend: string; cols: number; options: Opt[] }[] = [
+  {
+    key: 'theme',
+    legend: 'Thème',
+    cols: 2,
+    options: [
+      { value: 'system', label: 'Système', hint: 'Suit ton appareil' },
+      { value: 'light', label: 'Clair', hint: 'Fond blanc' },
+      { value: 'dark', label: 'Sombre', hint: 'Fond bleu nuit' },
+      { value: 'contrast', label: 'Contraste élevé', hint: 'Noir, blanc et jaune' },
+    ],
+  },
+  {
+    key: 'size',
+    legend: 'Taille du texte',
+    cols: 4,
+    options: [
+      { value: '100', label: '100 %' },
+      { value: '125', label: '125 %' },
+      { value: '150', label: '150 %' },
+      { value: '175', label: '175 %' },
+    ],
+  },
+  {
+    key: 'font',
+    legend: 'Police',
+    cols: 1,
+    options: [
+      { value: 'standard', label: 'Atkinson Hyperlegible', hint: 'Par défaut, lettres faciles à distinguer' },
+      { value: 'luciole', label: 'Luciole', hint: 'Conçue pour les personnes malvoyantes' },
+      { value: 'dyslexic', label: 'OpenDyslexic', hint: 'Pensée pour les lecteurs dyslexiques' },
+    ],
+  },
+  {
+    key: 'spacing',
+    legend: 'Espacement du texte',
+    cols: 2,
+    options: [
+      { value: 'normal', label: 'Normal' },
+      { value: 'wide', label: 'Augmenté' },
+    ],
+  },
+  {
+    key: 'width',
+    legend: 'Largeur de lecture',
+    cols: 3,
+    options: [
+      { value: 'narrow', label: 'Étroite' },
+      { value: 'standard', label: 'Standard' },
+      { value: 'wide', label: 'Large' },
+    ],
+  },
+  {
+    key: 'motion',
+    legend: 'Animations',
+    cols: 2,
+    options: [
+      { value: 'system', label: 'Suivre le système' },
+      { value: 'reduce', label: 'Réduites' },
+    ],
+  },
+];
+---
+
+<dialog id="display-settings" class="settings" aria-labelledby="settings-title" aria-describedby="settings-desc">
+  <div class="head">
+    <div>
+      <h2 id="settings-title">Affichage et accessibilité</h2>
+      <p id="settings-desc" class="muted">Les changements s'appliquent tout de suite et sont enregistrés sur cet appareil uniquement.</p>
+    </div>
+    <button type="button" class="close" data-close aria-label="Fermer les paramètres d'affichage">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </div>
+
+  <form class="body" data-settings-form>
+    {
+      groups.map((g) => (
+        <fieldset>
+          <legend>{g.legend}</legend>
+          <div class="options" style={`--cols:${g.cols}`}>
+            {g.options.map((o) => (
+              <label class="option">
+                <input type="radio" name={g.key} value={o.value} />
+                <span>
+                  <span class="label">{o.label}</span>
+                  {o.hint && <span class="hint">{o.hint}</span>}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+
+    <div class="switches">
+      <label class="switch">
+        <input type="checkbox" name="underline" />
+        <span>
+          <span class="label">Toujours souligner les liens</span>
+          <span class="hint">Aussi dans les menus. Les liens du texte sont toujours soulignés.</span>
+        </span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" name="quiz" />
+        <span>
+          <span class="label">Mode examen pour les quiz</span>
+          <span class="hint">La correction s'affiche à la fin du quiz, pas après chaque question.</span>
+        </span>
+      </label>
+    </div>
+
+    <p class="sr-status visually-hidden" role="status" data-settings-status></p>
+
+    <div class="actions">
+      <button type="button" class="btn" data-reset>Réinitialiser</button>
+      <button type="button" class="btn btn-primary" data-close>Fermer</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const KEY = 'epsi-gone:prefs';
+  const DEFAULTS: Record<string, string> = {
+    theme: 'system',
+    size: '100',
+    font: 'standard',
+    spacing: 'normal',
+    width: 'standard',
+    motion: 'system',
+    underline: 'off',
+    quiz: 'immediate',
+  };
+  const root = document.documentElement;
+  const dialog = document.getElementById('display-settings') as HTMLDialogElement;
+  const form = dialog.querySelector<HTMLFormElement>('[data-settings-form]')!;
+  const status = dialog.querySelector<HTMLElement>('[data-settings-status]')!;
+
+  const read = (): Record<string, string> => {
+    try {
+      return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    } catch {
+      return { ...DEFAULTS };
+    }
+  };
+  const write = (p: Record<string, string>) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(p));
+    } catch {}
+  };
+  const apply = (p: Record<string, string>) => {
+    for (const [k, v] of Object.entries(p)) root.dataset[k] = v;
+    document.dispatchEvent(new CustomEvent('prefs-change', { detail: p }));
+  };
+  const sync = (p: Record<string, string>) => {
+    for (const el of form.elements as unknown as HTMLInputElement[]) {
+      if (el.type === 'radio') el.checked = p[el.name] === el.value;
+      if (el.name === 'underline') el.checked = p.underline === 'on';
+      if (el.name === 'quiz') el.checked = p.quiz === 'exam';
+    }
+  };
+
+  form.addEventListener('change', (e) => {
+    const el = e.target as HTMLInputElement;
+    const p = read();
+    if (el.type === 'radio') p[el.name] = el.value;
+    if (el.name === 'underline') p.underline = el.checked ? 'on' : 'off';
+    if (el.name === 'quiz') p.quiz = el.checked ? 'exam' : 'immediate';
+    write(p);
+    apply(p);
+    status.textContent = 'Réglage appliqué.';
+  });
+
+  dialog.querySelector('[data-reset]')!.addEventListener('click', () => {
+    write(DEFAULTS);
+    apply(DEFAULTS);
+    sync(DEFAULTS);
+    status.textContent = 'Réglages par défaut rétablis.';
+  });
+  dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+  // Clic sur le fond : ferme le panneau
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-open-settings]').forEach((btn) =>
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      sync(read());
+      status.textContent = '';
+      dialog.showModal();
+    }),
+  );
+</script>
+
+<style>
+  .settings {
+    width: min(100% - 1rem, 32rem);
+    max-height: calc(100dvh - 1rem);
+    margin: 0.5rem 0.5rem 0.5rem auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+  .settings::backdrop {
+    background: rgba(10, 12, 28, 0.55);
+  }
+  .head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  h2 {
+    font-size: 1.35rem;
+  }
+  .head p {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+  }
+  .close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: var(--surface);
+  }
+  .body {
+    padding: 0.5rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0.75rem 0 0.5rem;
+    font-weight: 700;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  @media (max-width: 30rem) {
+    .options {
+      grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr));
+    }
+  }
+  .option,
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .option:has(input:checked) {
+    background: var(--accent-tint);
+    border: 2px solid var(--accent);
+    color: var(--accent-strong);
+  }
+  .option input,
+  .switch input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .option > span,
+  .switch > span {
+    display: flex;
+    flex-direction: column;
+  }
+  .hint {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .switches {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .switch {
+    align-items: flex-start;
+    border: 0;
+    padding-inline: 0;
+  }
+  .switch input {
+    margin-top: 0.2rem;
+  }
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

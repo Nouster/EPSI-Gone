@@ -42,6 +42,8 @@ for (const week of readdirSync(fichesDir)) {
     const raw = readFileSync(join(fichesDir, week, f), 'utf8');
     const fm = parse(raw.split(/^---$/m)[1] ?? '');
     if (fm?.week !== week) err(`fiches/${id}.md`, `week (${fm?.week}) ≠ dossier (${week})`);
+    if (/^\|\s*\|/m.test(raw)) err(`fiches/${id}.md`, "tableau avec une cellule d'en-tête vide (accessibilité) : nomme chaque colonne");
+    if (/^#\s/m.test(raw.split(/^---$/m).slice(2).join('---'))) err(`fiches/${id}.md`, 'titre de niveau 1 (#) interdit dans le corps : commence à ##');
     if (!referenced.has(id)) err(`fiches/${id}.md`, "fiche orpheline : aucun créneau de l'agenda n'y renvoie");
   }
 }

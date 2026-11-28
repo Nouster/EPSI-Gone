@@ -1,23 +1,37 @@
 // Progression stockée dans le navigateur (propre à chaque appareil).
 export type Result = { score: number; total: number; at: string };
-const KEY = 'epsi-gone:quiz';
+const QUIZ = 'epsi-gone:quiz';
+const CHECKS = 'epsi-gone:checklists';
 
-export function readProgress(): Record<string, Result> {
+function load<T>(key: string, fallback: T): T {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    return JSON.parse(localStorage.getItem(key) ?? '') as T;
   } catch {
-    return {};
+    return fallback;
   }
 }
-
-export function saveResult(id: string, r: Result) {
+function save(key: string, value: unknown) {
   try {
-    const all = readProgress();
-    const prev = all[id];
-    // on garde le meilleur score
-    if (!prev || r.score / r.total >= prev.score / prev.total) all[id] = r;
-    localStorage.setItem(KEY, JSON.stringify(all));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     /* stockage indisponible : on ignore */
   }
+}
+
+export const readProgress = () => load<Record<string, Result>>(QUIZ, {});
+
+export function saveResult(id: string, r: Result) {
+  const all = readProgress();
+  const prev = all[id];
+  // on garde le meilleur score
+  if (!prev || r.score / r.total >= prev.score / prev.total) all[id] = r;
+  save(QUIZ, all);
+}
+
+export const readChecklists = () => load<Record<string, number[]>>(CHECKS, {});
+
+export function saveChecklist(id: string, checked: number[]) {
+  const all = readChecklists();
+  all[id] = checked;
+  save(CHECKS, all);
 }

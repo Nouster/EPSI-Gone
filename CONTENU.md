@@ -91,9 +91,18 @@ Réutilise ces slugs pour qu'une matière reste regroupée sur l'année :
 | `lean-it` | Amélioration continue – Lean IT |
 | `bpm-cartographie` | Architecture processus métier & cartographie d'un S.I |
 
+## Règles d'accessibilité du contenu
+
+- Pas de titre `#` dans le corps : la page fournit le titre principal, le corps commence à `##`, puis `###`, sans sauter de niveau.
+- Chaque colonne d'un tableau a un en-tête non vide.
+- Pas d'information portée seulement par la couleur, une forme ou un emoji.
+- Des intitulés de liens explicites (jamais « ici » ou « cliquez »).
+- Les sigles sont développés à leur première apparition.
+
 ## Vérifier avant de pousser
 
 ```bash
 npm ci
-npm run build     # valide le schéma et la cohérence, puis construit le site
+npm run build       # valide le schéma et la cohérence, puis construit le site
+npm run test:a11y   # tests d'accessibilité axe-core (nécessite Playwright et Chromium)
 ```

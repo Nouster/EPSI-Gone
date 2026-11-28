@@ -1,50 +1,80 @@
 ---
-import { fmt, url, KIND_LABEL, MODE_LABEL, type Week, type Fiche } from '../lib/content';
+import { fmt, url, MODE_LABEL, KIND_LABEL, weekTitle, type Week } from '../lib/content';
 
 interface Props {
   week: Week;
-  fiches: Fiche[];
-  compact?: boolean;
+  headingId?: string;
 }
-const { week, fiches, compact = false } = Astro.props;
-const titleOf = (id?: string) => fiches.find((f) => f.id === id)?.data.title;
+const { week, headingId } = Astro.props;
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 ---
 
-<ol class:list={['agenda', { compact }]}>
+<div class="table-box agenda-table">
+  <table aria-labelledby={headingId}>
+    <caption class="visually-hidden">Agenda : {weekTitle(week.data.start).toLowerCase()} {week.data.start.slice(0, 4)}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Jour</th>
+        <th scope="col">Horaire</th>
+        <th scope="col">Matière</th>
+        <th scope="col">Modalité</th>
+        <th scope="col"><abbr title="Intervenant ou intervenante">Interv.</abbr></th>
+      </tr>
+    </thead>
+    {
+      week.data.days.map((day) => (
+        <tbody class="day" data-date={day.date}>
+          {day.slots.map((s, i) => (
+            <tr class:list={{ first: i === 0 }}>
+              {i === 0 && (
+                <th scope="rowgroup" rowspan={day.slots.length}>
+                  {cap(fmt.weekday(day.date))} {fmt.dateNum(day.date)}
+                  <span class="today" hidden>
+                    , aujourd'hui
+                  </span>
+                </th>
+              )}
+              <td class="nowrap">
+                {fmt.time(s.start)}–{fmt.time(s.end)}
+              </td>
+              <td>
+                {s.fiche ? <a href={url(`/fiches/${s.fiche}/`)}>{s.subject}</a> : <span class="muted">{s.subject}</span>}
+                {s.kind === 'jury' && <span class="tag">{KIND_LABEL.jury}</span>}
+              </td>
+              <td class="nowrap">{MODE_LABEL[s.mode]}</td>
+              <td>{s.instructor ?? <span class="visually-hidden">Aucun</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))
+    }
+  </table>
+</div>
+
+<ol class="agenda-list" aria-labelledby={headingId}>
   {
     week.data.days.map((day) => (
       <li class="day" data-date={day.date}>
-        <div class="when">
-          <span class="wd">{fmt.weekday(day.date)}</span>
-          <span class="num">{fmt.dateNum(day.date)}</span>
-        </div>
-        <ul class="slots">
+        <h3>
+          {cap(fmt.weekday(day.date))} {fmt.dateNum(day.date)}
+          <span class="today" hidden>
+            , aujourd'hui
+          </span>
+        </h3>
+        <ul>
           {day.slots.map((s) => (
-            <li class="slot" data-kind={s.kind}>
-              <span class="time">
+            <li>
+              <p class="time">
                 {fmt.time(s.start)}–{fmt.time(s.end)}
-              </span>
-              <span class="what">
-                {s.fiche ? (
-                  <a href={url(`/fiches/${s.fiche}/`)}>{s.subject}</a>
-                ) : (
-                  <span>{s.subject}</span>
-                )}
-                {s.fiche && titleOf(s.fiche) && titleOf(s.fiche) !== s.subject && !compact && (
-                  <span class="fiche-title">Fiche : {titleOf(s.fiche)}</span>
-                )}
-              </span>
-              <span class="meta">
-                <span class="chip" data-mode={s.mode}>
-                  {MODE_LABEL[s.mode]}
-                </span>
-                {s.kind !== 'cours' && (
-                  <span class="chip" data-kind={s.kind}>
-                    {KIND_LABEL[s.kind]}
-                  </span>
-                )}
-                {s.instructor && <span class="who" title="Intervenant">{s.instructor}</span>}
-              </span>
+              </p>
+              <p>
+                {s.fiche ? <a href={url(`/fiches/${s.fiche}/`)}>{s.subject}</a> : <span class="muted">{s.subject}</span>}
+              </p>
+              <p class="muted meta">
+                {MODE_LABEL[s.mode]}
+                {s.kind === 'jury' && <>, {KIND_LABEL.jury.toLowerCase()}</>}
+                {s.instructor && <>, intervenant {s.instructor}</>}
+              </p>
             </li>
           ))}
         </ul>
@@ -55,115 +85,78 @@ const titleOf = (id?: string) => fiches.find((f) => f.id === id)?.data.title;
 
 <script>
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
-  document.querySelectorAll<HTMLElement>('.agenda .day').forEach((d) => {
-    if (d.dataset.date === today) d.dataset.today = '';
+  document.querySelectorAll<HTMLElement>('tbody.day, .agenda-list .day').forEach((d) => {
+    if (d.dataset.date === today) {
+      d.dataset.today = '';
+      d.querySelector<HTMLElement>('.today')?.removeAttribute('hidden');
+    }
   });
 </script>
 
 <style>
-  .agenda,
-  .slots {
+  .agenda-list {
+    display: none;
     list-style: none;
-    margin: 0;
     padding: 0;
+    border-top: 1px solid var(--border);
   }
-  .day {
+  @media (max-width: 40rem) {
+    .agenda-table {
+      display: none;
+    }
+    .agenda-list {
+      display: block;
+    }
+  }
+  .agenda-list > li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .agenda-list h3 {
+    font-size: 1.05rem;
+  }
+  .agenda-list li[data-today] h3 {
+    color: var(--accent);
+  }
+  .agenda-list ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.5rem;
     display: grid;
-    grid-template-columns: 6.5rem 1fr;
-    gap: 1rem;
-    padding-block: 1rem;
-    border-top: 1px solid var(--rule);
+    gap: 0.75rem;
   }
-  .day:first-child {
-    border-top: 0;
-  }
-  .when {
-    display: flex;
-    flex-direction: column;
-    line-height: 1;
-  }
-  .wd {
-    font-size: var(--t-0);
-    color: var(--ink-soft);
-    text-transform: capitalize;
+  .agenda-list .time {
     font-weight: 700;
+    font-size: 0.9rem;
   }
-  .num {
-    font-family: var(--font-display);
-    font-size: var(--t-4);
-    font-weight: 800;
-    font-stretch: 75%;
-    margin-top: 0.15rem;
+  .agenda-list .meta {
+    font-size: 0.9rem;
   }
-  .day[data-today] .num {
-    color: var(--line);
+  tbody.day {
+    border-top: 1px solid var(--border);
   }
-  .day[data-today] .wd::after {
-    content: ', aujourd’hui';
-    color: var(--line);
+  tbody.day tr:not(.first) td {
+    padding-top: 0;
   }
-  .slots {
-    display: grid;
-    gap: 0.6rem;
+  tbody.day tr {
+    border-top: 0 !important;
   }
-  .slot {
-    display: grid;
-    grid-template-columns: 6.5rem 1fr auto;
-    gap: 0.25rem 1rem;
-    align-items: baseline;
+  th[scope='rowgroup'] {
+    white-space: nowrap;
   }
-  .time {
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-soft);
-    font-size: var(--t-0);
+  tbody[data-today] th {
+    color: var(--accent);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .tag {
+    margin-left: 0.5rem;
+    padding: 0 0.4rem;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.8rem;
     font-weight: 700;
-  }
-  .what {
-    display: flex;
-    flex-direction: column;
-  }
-  .what a {
-    font-weight: 700;
-    text-decoration-color: color-mix(in srgb, var(--line) 40%, transparent);
-    text-underline-offset: 3px;
-  }
-  .what a:hover {
-    color: var(--line);
-  }
-  .slot[data-kind='vie'] .what {
-    color: var(--ink-soft);
-  }
-  .fiche-title {
-    font-size: var(--t-0);
-    color: var(--ink-soft);
-  }
-  .meta {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  .who {
-    font-size: var(--t-0);
-    font-weight: 700;
-    color: var(--ink-soft);
-    min-width: 2.5rem;
-    text-align: right;
-  }
-  @media (max-width: 44rem) {
-    .day {
-      grid-template-columns: 3.5rem 1fr;
-    }
-    .slot {
-      grid-template-columns: 1fr;
-    }
-    .meta {
-      justify-content: flex-start;
-    }
-    .who {
-      text-align: left;
-      min-width: 0;
-    }
+    white-space: nowrap;
   }
 </style>

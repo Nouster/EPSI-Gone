@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/content';
+---
+
+<Base title="Accessibilité" current="accessibilite" description="État de l'accessibilité d'EPSI Gone et réglages d'affichage disponibles.">
+  <main id="contenu" tabindex="-1" class="wrap page">
+    <nav aria-label="Fil d'Ariane" class="crumbs"><ol><li><a href={url('/')}>Accueil</a></li><li aria-current="page">Accessibilité</li></ol></nav>
+    <h1>Accessibilité</h1>
+
+    <div class="prose">
+      <p>
+        EPSI Gone est conçu pour être utilisable par tout le monde : au clavier, avec un lecteur d'écran, en zoom fort ou
+        avec des réglages d'affichage adaptés. L'objectif est le niveau AA des règles WCAG 2.2, qui couvre l'essentiel du
+        RGAA.
+      </p>
+
+      <h2>État de conformité</h2>
+      <p>
+        <strong>Partiellement conforme.</strong> Le site n'a pas fait l'objet d'un audit RGAA complet par un organisme
+        externe. Chaque publication passe des tests automatiques (axe-core) sur toutes les pages, dans les thèmes clair,
+        sombre et contraste élevé : la moindre erreur détectée bloque la mise en ligne. Les tests automatiques ne
+        repèrent qu'une partie des problèmes ; des vérifications manuelles au clavier et au lecteur d'écran complètent
+        le dispositif.
+      </p>
+
+      <h2 id="reglages">Paramètres d'affichage</h2>
+      <p>
+        Le bouton <strong>Affichage</strong>, en haut de chaque page, ouvre un panneau de réglages. Ils s'appliquent tout
+        de suite et restent enregistrés sur ton appareil :
+      </p>
+      <ul>
+        <li><strong>Thème</strong> : système (suit ton appareil, y compris la préférence de contraste accru), clair, sombre ou contraste élevé ;</li>
+        <li><strong>Taille du texte</strong> : de 100 % à 175 %, en plus du zoom du navigateur ;</li>
+        <li><strong>Police</strong> : Atkinson Hyperlegible, Luciole (conçue pour les personnes malvoyantes) ou OpenDyslexic ;</li>
+        <li><strong>Espacement du texte</strong> augmenté : interlignes, lettres, mots et paragraphes ;</li>
+        <li><strong>Largeur de lecture</strong> étroite, standard ou large ;</li>
+        <li><strong>Animations</strong> réduites ;</li>
+        <li><strong>Liens toujours soulignés</strong> ;</li>
+        <li><strong>Mode examen</strong> pour les quiz : la correction s'affiche à la fin.</li>
+      </ul>
+      <p><button type="button" class="btn btn-primary" data-open-settings aria-haspopup="dialog">Ouvrir les paramètres d'affichage</button></p>
+
+      <h2>Ce qui est pris en compte</h2>
+      <ul>
+        <li>Navigation complète au clavier, focus toujours visible, lien d'évitement vers le contenu ;</li>
+        <li>Structure de titres, repères de navigation et fil d'Ariane sur chaque page ;</li>
+        <li>Agendas en vrais tableaux, avec en-têtes de lignes et de colonnes ;</li>
+        <li>Quiz en groupes de boutons radio ; résultat juste ou faux indiqué par un texte et une icône, jamais par la couleur seule, et annoncé aux lecteurs d'écran ;</li>
+        <li>Contrastes de texte d'au moins 4,5:1 dans chaque thème ; respect du mode Contraste élevé de Windows ;</li>
+        <li>Zones cliquables d'au moins 44 pixels de haut.</li>
+      </ul>
+
+      <h2>Signaler un problème</h2>
+      <p>
+        Une page est difficile à utiliser ? Ouvre un ticket sur le <a href="https://github.com/Nouster/EPSI-Gone/issues">dépôt GitHub du projet</a>
+        en décrivant la page, ce que tu essayais de faire et ton équipement (navigateur, lecteur d'écran…).
+      </p>
+
+      <h2>Crédits</h2>
+      <p>
+        Polices : Atkinson Hyperlegible (Braille Institute, licence SIL OFL), OpenDyslexic (Abbie Gonzalez, licence SIL
+        OFL), Luciole (Centre Technique Régional pour la Déficience Visuelle et typographies.fr, licence CC BY 4.0).
+      </p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .page {
+    padding-top: 2rem;
+  }
+  h1 {
+    margin-top: 1rem;
+  }
+  .prose {
+    max-width: var(--measure);
+  }
+  .prose h2 {
+    font-size: 1.45rem;
+    margin-top: 2.5rem;
+    scroll-margin-top: 1rem;
+  }
+  .prose p,
+  .prose ul {
+    margin-top: var(--para-gap);
+  }
+  .prose ul {
+    padding-left: 1.4rem;
+  }
+  .prose li + li {
+    margin-top: 0.35rem;
+  }
+</style>

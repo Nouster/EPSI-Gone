@@ -10,7 +10,13 @@ Site : https://nouster.github.io/EPSI-Gone/
 2. Elle ajoute les fichiers dans `src/content/` (voir [CONTENU.md](CONTENU.md)) et pousse sur `main`.
 3. GitHub Actions valide le contenu, construit le site (Astro + index de recherche Pagefind) et le publie sur GitHub Pages.
 
-La progression aux quiz est enregistrée dans le navigateur, sans compte ni serveur.
+La progression aux quiz et aux checklists est enregistrée dans le navigateur, sans compte ni serveur.
+
+## Accessibilité
+
+- Objectif WCAG 2.2 niveau AA (essentiel du RGAA).
+- Panneau « Affichage » : thème (système, clair, sombre, contraste élevé), taille du texte, police (Atkinson Hyperlegible, Luciole, OpenDyslexic), espacement, largeur de lecture, animations, soulignement des liens, mode examen des quiz.
+- `npm run test:a11y` lance axe-core sur toutes les pages, dans les trois thèmes, sur mobile et sur les parcours interactifs. En CI, la moindre violation bloque le déploiement.
 
 ## Développer
 
@@ -18,6 +24,7 @@ La progression aux quiz est enregistrée dans le navigateur, sans compte ni serv
 npm ci
 npm run dev       # http://localhost:4321/EPSI-Gone/
 npm run build     # validation + build + index de recherche
+npm run test:a11y # tests d'accessibilité (Playwright + axe-core)
 npm run preview
 ```
 

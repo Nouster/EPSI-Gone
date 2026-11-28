@@ -71,7 +71,7 @@ quiz:
 
 ### Fonctionnel et technique
 
-| | Cahier des charges fonctionnel | Cahier des charges technique |
+| Aspect | Cahier des charges fonctionnel | Cahier des charges technique |
 | --- | --- | --- |
 | Question | Quoi ? Pourquoi ? | Avec quelles contraintes ? Comment ? |
 | Auteur | Maîtrise d'ouvrage (MOA), métier | Maîtrise d'œuvre (MOE) ou DSI |

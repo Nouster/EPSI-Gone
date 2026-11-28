@@ -23,7 +23,7 @@ export const fmt = {
 export const weekTitle = (start: string) => `Semaine du ${fmt.long(start).replace(/ \d{4}$/, '')}`;
 
 export const KIND_LABEL = { cours: 'Cours', projet: 'Projet', jury: 'Soutenance', vie: 'Vie de classe' } as const;
-export const MODE_LABEL = { presentiel: 'Présentiel', distanciel: 'Distanciel' } as const;
+export const MODE_LABEL = { presentiel: 'Présentiel', distanciel: 'À distance' } as const;
 
 export async function getWeeks() {
   const weeks = await getCollection('weeks');
@@ -72,3 +72,29 @@ export function defaultWeek(weeks: Week[], now = new Date()) {
 }
 
 export const url = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
+
+/** Durée de lecture estimée (200 mots/min), hors quiz. */
+export function readingMinutes(f: Fiche) {
+  const words = (f.body ?? '').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+/** Nombre d'éléments de checklist (« - [ ] ») dans une fiche. */
+export function checklistCount(f: Fiche) {
+  return ((f.body ?? '').match(/^\s*- \[[ xX]\]/gm) ?? []).length;
+}
+
+/** Description courte d'une fiche pour les listes. */
+export function ficheMeta(f: Fiche, week: Week) {
+  const days = [...new Set(slotsOfFiche(f, week).map((s) => fmt.weekday(s.date)))];
+  const when = days.length > 1 ? `${days.slice(0, -1).join(', ')} et ${days.at(-1)}` : (days[0] ?? '');
+  const parts = [when.charAt(0).toUpperCase() + when.slice(1)];
+  if (f.data.kind === 'projet') {
+    const n = checklistCount(f);
+    parts.push(n ? `checklist de ${n} points` : 'points à préparer');
+  } else {
+    parts.push(`lecture ${readingMinutes(f)} min`);
+    if (f.data.quiz.length) parts.push(`quiz de ${f.data.quiz.length} questions`);
+  }
+  return parts.join(', ') + '.';
+}

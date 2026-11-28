@@ -1,0 +1,182 @@
+---
+import Agenda from './Agenda.astro';
+import FicheList from './FicheList.astro';
+import { fichesOfWeek, weekTitle, url, type Week, type Fiche } from '../lib/content';
+
+interface Props {
+  week: Week;
+  weeks: Week[];
+  fiches: Fiche[];
+  home?: boolean;
+}
+const { week, weeks, fiches, home = false } = Astro.props;
+const list = fichesOfWeek(week, fiches);
+const quizIds = list.filter((f) => f.data.quiz.length).map((f) => f.id);
+const slots = week.data.days.flatMap((d) => d.slots.filter((s) => s.kind !== 'vie'));
+const daysByMode = (m: string) => new Set(week.data.days.filter((d) => d.slots.some((s) => s.mode === m)).map((d) => d.date)).size;
+const pres = daysByMode('presentiel');
+const dist = daysByMode('distanciel');
+const n = (x: number) => ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq'][x] ?? String(x);
+const plural = (x: number, s: string) => `${n(x)} ${s}${x > 1 ? 's' : ''}`;
+const lede = [
+  `${plural(list.length, 'fiche').replace(/^./, (c) => c.toUpperCase())} à préparer.`,
+  pres && dist
+    ? `${plural(pres, 'jour').replace(/^./, (c) => c.toUpperCase())} en présentiel, ${plural(dist, 'jour')} à distance.`
+    : pres
+      ? 'Toute la semaine en présentiel.'
+      : 'Toute la semaine à distance.',
+].join(' ');
+const i = weeks.indexOf(week);
+const prev = weeks[i - 1];
+const next = weeks[i + 1];
+---
+
+<nav aria-label="Fil d'Ariane" class="crumbs">
+  <ol>
+    <li><a href={url('/')}>Accueil</a></li>
+    {!home && <li><a href={url('/semaines/')}>Semaines</a></li>}
+    <li aria-current="page">{weekTitle(week.data.start)}</li>
+  </ol>
+</nav>
+
+<p class="notice" data-countdown data-start={week.data.start} data-end={week.data.days.at(-1)!.date} hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+  <span data-countdown-text></span>
+</p>
+<h1>{weekTitle(week.data.start)} {week.data.start.slice(0, 4)}</h1>
+<p class="lede muted">{lede}</p>
+{week.data.note && <p class="note">{week.data.note}.</p>}
+
+{
+  quizIds.length > 0 && (
+    <section class="prep" aria-labelledby="prep-title" data-prep={quizIds.join(',')}>
+      <div class="prep-head">
+        <h2 id="prep-title">Ta préparation</h2>
+        <p class="muted" data-prep-text>
+          0 quiz terminé sur {quizIds.length}
+        </p>
+      </div>
+      <progress max={quizIds.length} value="0" aria-labelledby="prep-title" data-prep-bar>
+        0 sur {quizIds.length}
+      </progress>
+    </section>
+  )
+}
+
+<section aria-labelledby="agenda-title" class="block">
+  <h2 id="agenda-title">Agenda</h2>
+  <Agenda week={week} headingId="agenda-title" />
+</section>
+
+<section aria-labelledby="fiches-title" class="block">
+  <h2 id="fiches-title">{home ? 'Fiches à préparer' : 'Fiches'}</h2>
+  <FicheList fiches={list} weeks={weeks} />
+</section>
+
+<nav class="pager" aria-label="Semaines voisines">
+  {prev ? <a href={url(`/semaines/${prev.data.start}/`)}>Semaine précédente : {weekTitle(prev.data.start).replace('Semaine du ', '')}</a> : <span />}
+  {next && <a href={url(`/semaines/${next.data.start}/`)}>Semaine suivante : {weekTitle(next.data.start).replace('Semaine du ', '')}</a>}
+</nav>
+
+<script>
+  import { readProgress } from '../scripts/progress';
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  const c = document.querySelector<HTMLElement>('[data-countdown]');
+  if (c) {
+    const { start, end } = c.dataset as { start: string; end: string };
+    const days = Math.round((Date.parse(start) - Date.parse(today)) / 86400000);
+    const t = c.querySelector('[data-countdown-text]')!;
+    if (today >= start && today <= end) t.textContent = 'Semaine en cours';
+    else if (days === 1) t.textContent = 'Rentrée demain';
+    else if (days > 1) t.textContent = `Rentrée dans ${days} jours`;
+    if (t.textContent) c.hidden = false;
+  }
+  const prep = document.querySelector<HTMLElement>('[data-prep]');
+  if (prep) {
+    const ids = prep.dataset.prep!.split(',');
+    const done = ids.filter((id) => readProgress()[id]).length;
+    const bar = prep.querySelector<HTMLProgressElement>('[data-prep-bar]')!;
+    bar.value = done;
+    bar.textContent = `${done} sur ${ids.length}`;
+    prep.querySelector('[data-prep-text]')!.textContent = `${done} quiz terminé${done > 1 ? 's' : ''} sur ${ids.length}`;
+  }
+</script>
+
+<style>
+  .notice {
+    margin-top: 1.5rem;
+  }
+  .notice[hidden] {
+    display: none;
+  }
+  h1 {
+    margin-top: 0.75rem;
+  }
+  .lede {
+    margin-top: 0.6rem;
+    font-size: 1.1rem;
+    max-width: var(--measure);
+  }
+  .note {
+    margin-top: 0.5rem;
+    font-weight: 700;
+  }
+  .prep {
+    margin-top: 2rem;
+    padding: 1.1rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+  }
+  .prep-head {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+  .prep h2 {
+    font-size: 1rem;
+  }
+  .prep p {
+    font-size: 0.9rem;
+  }
+  progress {
+    display: block;
+    width: 100%;
+    height: 0.6rem;
+    margin-top: 0.75rem;
+    border: 0;
+    border-radius: 0.3rem;
+    background: var(--border);
+    overflow: hidden;
+    appearance: none;
+    accent-color: var(--ok);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--border);
+  }
+  progress::-webkit-progress-value {
+    background: var(--ok);
+  }
+  progress::-moz-progress-bar {
+    background: var(--ok);
+  }
+  @media (forced-colors: active) {
+    progress {
+      border: 1px solid CanvasText;
+    }
+  }
+  .block {
+    margin-top: 2.5rem;
+  }
+  .block h2 {
+    font-size: 1.45rem;
+    margin-bottom: 1rem;
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+</style>

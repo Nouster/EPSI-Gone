@@ -8,6 +8,7 @@ import {
   fichesOfWeek,
   slotsOfFiche,
   weekTitle,
+  readingMinutes,
   fmt,
   url,
   KIND_LABEL,
@@ -41,50 +42,77 @@ const { fiche, week, prev, next, sameModule } = Astro.props;
 const { Content, headings } = await render(fiche);
 const toc = headings.filter((h) => h.depth === 2);
 const slots = slotsOfFiche(fiche, week);
-const modes = [...new Set(slots.map((s) => s.mode))];
+const modes = [...new Set(slots.map((s) => MODE_LABEL[s.mode]))];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const when = slots.map((s) => `${fmt.weekday(s.date)} ${fmt.dateNum(s.date)}, ${fmt.time(s.start)}–${fmt.time(s.end)}`).join(' ; ');
+const sectionsCount = toc.length + (fiche.data.askInClass.length ? 1 : 0) + (fiche.data.quiz.length ? 1 : 0);
 ---
 
 <Base title={fiche.data.title} description={fiche.data.summary} current="semaines">
-  <article class="wrap fiche" data-pagefind-body>
-    <header class="head">
-      <p class="crumbs" data-pagefind-ignore>
-        <a href={url(`/semaines/${week.data.start}/`)}>{weekTitle(week.data.start)}</a>
-        <span aria-hidden="true">/</span>
-        <a href={url(`/modules/${fiche.data.module}/`)}>{fiche.data.moduleTitle}</a>
-      </p>
-      <span hidden data-pagefind-filter="module">{fiche.data.moduleTitle}</span>
-      <h1>{fiche.data.title}</h1>
-      <p class="summary">{fiche.data.summary}</p>
-      <div class="facts" data-pagefind-ignore>
-        {fiche.data.kind !== 'cours' && (
-          <span class="chip" data-kind={fiche.data.kind}>
-            {KIND_LABEL[fiche.data.kind]}
-          </span>
-        )}
-        {modes.map((m) => (
-          <span class="chip" data-mode={m}>
-            {MODE_LABEL[m]}
-          </span>
-        ))}
-        {fiche.data.instructor && <span class="who">Intervenant : {fiche.data.instructor}</span>}
-      </div>
-      <ul class="when" data-pagefind-ignore>
-        {slots.map((s) => (
-          <li>
-            <strong>{fmt.day(s.date)}</strong>, {fmt.time(s.start)}–{fmt.time(s.end)}
-          </li>
-        ))}
-      </ul>
-    </header>
+  <div class="wrap page" data-pagefind-body>
+    <nav aria-label="Fil d'Ariane" class="crumbs" data-pagefind-ignore>
+      <ol>
+        <li><a href={url('/')}>Accueil</a></li>
+        <li><a href={url(`/semaines/${week.data.start}/`)}>{weekTitle(week.data.start)}</a></li>
+        <li aria-current="page">{fiche.data.moduleTitle}</li>
+      </ol>
+    </nav>
+
+    <span hidden data-pagefind-filter="module">{fiche.data.moduleTitle}</span>
+    <h1>{fiche.data.title}</h1>
+    <p class="summary">{fiche.data.summary}</p>
+
+    <dl class="facts" data-pagefind-ignore>
+      <div><dt>Quand</dt><dd>{cap(when)}</dd></div>
+      <div><dt>Modalité</dt><dd>{modes.join(' et ')}</dd></div>
+      {fiche.data.kind !== 'cours' && <div><dt>Type</dt><dd>{KIND_LABEL[fiche.data.kind]}</dd></div>}
+      {fiche.data.instructor && <div><dt>Intervenant</dt><dd><abbr title="Initiales de l'intervenant ou de l'intervenante">{fiche.data.instructor}</abbr></dd></div>}
+      <div><dt>Lecture</dt><dd>{readingMinutes(fiche)} minutes</dd></div>
+    </dl>
 
     <div class="layout">
-      <div class="prose">
-        <Content />
+      {
+        sectionsCount > 1 && (
+          <aside class="side" data-pagefind-ignore>
+            <details class="toc" open data-toc>
+              <summary>Sur cette fiche</summary>
+              <nav aria-label="Sur cette fiche">
+                <p class="side-title" aria-hidden="true">Sur cette fiche</p>
+                <ol>
+                  {toc.map((h) => (
+                    <li><a class="plain-link" href={`#${h.slug}`}>{h.text}</a></li>
+                  ))}
+                  {fiche.data.askInClass.length > 0 && <li><a class="plain-link" href="#questions-a-poser">Questions à poser</a></li>}
+                  {fiche.data.quiz.length > 0 && <li><a class="plain-link" href="#quiz">Quiz</a></li>}
+                </ol>
+              </nav>
+            </details>
+            {sameModule.length > 0 && (
+              <nav aria-labelledby="same-module" class="same">
+                <h2 id="same-module" class="side-title">Dans le même module</h2>
+                <ul>
+                  {sameModule.map((f) => (
+                    <li>
+                      <a href={url(`/fiches/${f.id}/`)}>{f.data.title}</a>
+                      <span class="muted">{weekTitle(f.data.week)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </aside>
+        )
+      }
+
+      <main id="contenu" tabindex="-1" class="content">
+        <div class="prose" data-checklist={fiche.data.kind === 'projet' ? fiche.id : undefined}>
+          <Content />
+        </div>
 
         {
           fiche.data.askInClass.length > 0 && (
-            <section class="ask" id="questions-a-poser">
-              <h2>Questions à poser en cours</h2>
+            <section class="ask" aria-labelledby="questions-a-poser">
+              <h2 id="questions-a-poser">Questions à poser en cours</h2>
               <ul>
                 {fiche.data.askInClass.map((q) => (
                   <li>{q}</li>
@@ -96,265 +124,304 @@ const modes = [...new Set(slots.map((s) => s.mode))];
 
         <Quiz fiche={fiche} />
 
-        <nav class="around" aria-label="Fiches voisines" data-pagefind-ignore>
-          {prev ? <a href={url(`/fiches/${prev.id}/`)}>{prev.data.title}</a> : <span />}
-          {next && <a class="next" href={url(`/fiches/${next.id}/`)}>{next.data.title}</a>}
+        <nav class="pager" aria-label="Fiches de la même semaine" data-pagefind-ignore>
+          {prev ? <a href={url(`/fiches/${prev.id}/`)}>Fiche précédente : {prev.data.title}</a> : <span />}
+          {next && <a class="next" href={url(`/fiches/${next.id}/`)}>Fiche suivante : {next.data.title}</a>}
         </nav>
-      </div>
-
-      <aside class="side" data-pagefind-ignore>
-        {
-          toc.length > 0 && (
-            <nav aria-label="Sur cette fiche">
-              <p class="side-title">Sur cette fiche</p>
-              <ol>
-                {toc.map((h) => (
-                  <li>
-                    <a href={`#${h.slug}`}>{h.text}</a>
-                  </li>
-                ))}
-                {fiche.data.askInClass.length > 0 && (
-                  <li>
-                    <a href="#questions-a-poser">Questions à poser</a>
-                  </li>
-                )}
-                {fiche.data.quiz.length > 0 && (
-                  <li>
-                    <a href="#quiz">Quiz</a>
-                  </li>
-                )}
-              </ol>
-            </nav>
-          )
-        }
-        {
-          sameModule.length > 0 && (
-            <nav aria-label="Même module">
-              <p class="side-title">Dans le même module</p>
-              <ul>
-                {sameModule.map((f) => (
-                  <li>
-                    <a href={url(`/fiches/${f.id}/`)}>{f.data.title}</a>
-                    <span>{weekTitle(f.data.week)}</span>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )
-        }
-      </aside>
+      </main>
     </div>
-  </article>
+  </div>
 </Base>
 
+<script>
+  import { readChecklists, saveChecklist } from '../../scripts/progress';
+
+  // Sommaire replié sur petit écran
+  const toc = document.querySelector<HTMLDetailsElement>('[data-toc]');
+  const mq = window.matchMedia('(max-width: 60rem)');
+  const sync = () => toc && (toc.open = !mq.matches);
+  sync();
+  mq.addEventListener('change', sync);
+
+  // Tableaux du contenu : enveloppés dans une zone défilante, accessible au clavier si elle déborde
+  document.querySelectorAll<HTMLTableElement>('.prose table').forEach((table, i) => {
+    const box = document.createElement('div');
+    box.className = 'table-box';
+    table.before(box);
+    box.append(table);
+    const head = table.querySelector('th')?.textContent?.trim();
+    const fit = () => {
+      if (box.scrollWidth > box.clientWidth + 1) {
+        box.tabIndex = 0;
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', `Tableau ${i + 1}${head ? ` (${head}…)` : ''}, défilement horizontal`);
+      } else {
+        box.removeAttribute('tabindex');
+        box.removeAttribute('role');
+        box.removeAttribute('aria-label');
+      }
+    };
+    fit();
+    new ResizeObserver(fit).observe(box);
+  });
+
+  // Checklists des fiches projet : cochables et mémorisées sur l'appareil
+  const box = document.querySelector<HTMLElement>('[data-checklist]');
+  if (box) {
+    const id = box.dataset.checklist!;
+    const inputs = [...box.querySelectorAll<HTMLInputElement>('li > input[type="checkbox"]')];
+    const saved = new Set(readChecklists()[id] ?? []);
+    inputs.forEach((input, i) => {
+      const li = input.parentElement!;
+      const label = document.createElement('label');
+      label.className = 'check';
+      li.insertBefore(label, input);
+      while (input.nextSibling) label.append(input.nextSibling);
+      label.prepend(input);
+      input.disabled = false;
+      input.checked = saved.has(i);
+      input.addEventListener('change', () => {
+        saveChecklist(
+          id,
+          inputs.flatMap((x, k) => (x.checked ? [k] : [])),
+        );
+      });
+    });
+  }
+</script>
+
 <style>
-  .fiche {
+  .page {
     padding-top: 2rem;
   }
-  .crumbs {
-    margin: 0;
-    font-size: var(--t-0);
-    font-weight: 700;
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    color: var(--ink-soft);
-  }
-  .crumbs a {
-    color: var(--line);
-  }
   h1 {
-    font-size: clamp(2.25rem, 6vw, 4rem);
-    font-stretch: 78%;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin: 0.75rem 0 0;
-    max-width: 22ch;
-    line-height: 1;
+    margin-top: 1rem;
+    max-width: 28ch;
   }
   .summary {
-    font-size: var(--t-2);
-    color: var(--ink-soft);
+    margin-top: 0.75rem;
+    font-size: 1.15rem;
+    color: var(--muted);
     max-width: var(--measure);
-    margin: 1rem 0;
   }
   .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
-  }
-  .who {
-    font-size: var(--t-0);
-    font-weight: 700;
-    color: var(--ink-soft);
-  }
-  .when {
-    list-style: none;
-    padding: 0;
-    margin: 0.75rem 0 0;
+    gap: 0.75rem 2.5rem;
+    margin-top: 1.5rem;
     font-size: 0.95rem;
-    color: var(--ink-soft);
   }
-  .when strong {
-    color: var(--ink);
+  .facts dt {
+    color: var(--muted);
   }
-  .when li::first-letter {
-    text-transform: uppercase;
+  .facts dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .facts abbr {
+    text-decoration: none;
   }
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, var(--measure)) 15rem;
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-areas: 'content side';
     gap: 3rem;
     margin-top: 2.5rem;
     padding-top: 2rem;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--border);
+    align-items: start;
+  }
+  .content {
+    grid-area: content;
+    min-width: 0;
+  }
+  .content:focus {
+    outline: none;
   }
   .side {
+    grid-area: side;
     position: sticky;
-    top: 5.5rem;
-    align-self: start;
+    top: 1rem;
     display: grid;
     gap: 2rem;
     font-size: 0.95rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+  .toc summary {
+    display: none;
   }
   .side-title {
+    font-size: 0.95rem;
     font-weight: 700;
-    margin: 0 0 0.5rem;
+    margin-bottom: 0.5rem;
   }
   .side ol,
   .side ul {
     list-style: none;
     padding: 0;
-    margin: 0;
+    border-left: 2px solid var(--border);
     display: grid;
-    gap: 0.4rem;
-    border-left: 2px solid var(--rule);
+    gap: 0.25rem;
   }
   .side li {
     padding-left: 0.85rem;
     display: flex;
     flex-direction: column;
   }
-  .side a {
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-  .side a:hover {
-    color: var(--line);
-  }
   .side li span {
-    font-size: var(--t-0);
-    color: var(--ink-soft);
+    font-size: 0.85rem;
   }
   @media (max-width: 60rem) {
     .layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'side' 'content';
+      gap: 1.5rem;
     }
     .side {
       position: static;
-      order: -1;
+      max-height: none;
     }
-    .side nav[aria-label='Sur cette fiche'] {
+    .toc summary {
+      display: list-item;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+    .toc[open] summary {
+      margin-bottom: 0.75rem;
+    }
+    .toc .side-title {
       display: none;
     }
   }
 
   /* Corps de fiche (markdown) */
+  .prose {
+    max-width: var(--measure);
+  }
   .prose :global(h2) {
-    font-size: var(--t-3);
-    font-stretch: 85%;
+    font-size: 1.55rem;
     margin: 2.75rem 0 0.75rem;
-    scroll-margin-top: 5rem;
   }
   .prose :global(h2:first-child) {
     margin-top: 0;
   }
   .prose :global(h3) {
-    font-size: var(--t-2);
+    font-size: 1.2rem;
     margin: 1.75rem 0 0.5rem;
   }
   .prose :global(p),
-  .prose :global(li) {
-    line-height: 1.65;
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(table),
+  .prose :global(blockquote) {
+    margin-top: var(--para-gap);
   }
   .prose :global(ul),
   .prose :global(ol) {
-    padding-left: 1.25rem;
+    padding-left: 1.5rem;
   }
-  .prose :global(li) {
-    margin-block: 0.3rem;
-  }
-  .prose :global(li::marker) {
-    color: var(--line);
-  }
-  .prose :global(strong) {
-    font-weight: 700;
+  .prose :global(li + li) {
+    margin-top: 0.35rem;
   }
   .prose :global(code) {
     font-size: 0.9em;
-    background: var(--line-tint);
-    padding: 0.1em 0.35em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.05em 0.35em;
     border-radius: 4px;
   }
   .prose :global(blockquote) {
-    margin: 1.5rem 0;
-    padding: 0.75rem 1.25rem;
-    border-left: 5px solid var(--signal);
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0.9rem 1.25rem;
     background: var(--surface);
-    border-radius: 0 var(--r-s) var(--r-s) 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
   }
-  .prose :global(blockquote p) {
-    margin: 0.25rem 0;
+  .prose :global(blockquote > :first-child) {
+    margin-top: 0;
   }
   .prose :global(table) {
     width: 100%;
     border-collapse: collapse;
-    margin: 1.25rem 0;
     font-size: 0.95rem;
-    display: block;
-    overflow-x: auto;
+  }
+  .prose :global(.table-box) {
+    margin-top: var(--para-gap);
+  }
+  .prose :global(.table-box table) {
+    margin-top: 0;
   }
   .prose :global(th),
   .prose :global(td) {
     text-align: left;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--rule);
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
-  .prose :global(th) {
-    font-family: var(--font-display);
-    font-weight: 700;
+  .prose :global(thead th) {
+    background: var(--surface);
   }
-  .prose :global(dl) {
-    display: grid;
+  .prose :global(.contains-task-list) {
+    list-style: none;
+    padding-left: 0;
+  }
+  .prose :global(.task-list-item) {
+    display: block;
+  }
+  .prose :global(.check) {
+    display: flex;
     gap: 0.75rem;
+    align-items: flex-start;
+    min-height: 2.75rem;
+    padding: 0.3rem 0;
+    cursor: pointer;
   }
+  .prose :global(.task-list-item input) {
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin: 0.2rem 0 0;
+    accent-color: var(--accent);
+  }
+  .prose :global(.check:has(input:checked)) {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
   .ask {
-    margin-top: 2.75rem;
+    margin-top: 3rem;
     padding: 1.25rem 1.5rem;
-    background: var(--line-tint);
-    border-radius: var(--r-m);
+    background: var(--accent-tint);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    max-width: var(--measure);
   }
   .ask h2 {
-    margin-top: 0 !important;
+    font-size: 1.3rem;
   }
   .ask ul {
-    margin: 0;
+    margin-top: 0.75rem;
+    padding-left: 1.25rem;
   }
-  .around {
+  .ask li + li {
+    margin-top: 0.4rem;
+  }
+  .pager {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 1rem;
     margin-top: 2.5rem;
   }
-  .around a {
-    font-weight: 700;
-    color: var(--line);
+  .pager a {
     max-width: 45%;
   }
-  .around .next {
+  .pager .next {
     text-align: right;
   }
 </style>

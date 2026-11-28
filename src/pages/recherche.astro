@@ -5,12 +5,13 @@ const base = url('/pagefind/');
 ---
 
 <Base title="Rechercher" current="recherche">
-  <div class="wrap page">
-    <h1>Rechercher</h1>
-    <p class="lede">Une notion, un sigle, un référentiel : ITIL, BPMN, EBIOS, Kanban…</p>
+  <main id="contenu" tabindex="-1" class="wrap page">
+    <nav aria-label="Fil d'Ariane" class="crumbs"><ol><li><a href={url('/')}>Accueil</a></li><li aria-current="page">Rechercher</li></ol></nav>
+    <h1>Rechercher dans les fiches</h1>
+    <p class="lede muted">Une notion, un sigle, un référentiel : ITIL, BPMN, EBIOS, Kanban…</p>
     <div id="search" data-base={base}></div>
-    <noscript>La recherche a besoin de JavaScript.</noscript>
-  </div>
+    <noscript><p>La recherche a besoin de JavaScript. Tu peux parcourir les fiches par <a href={url('/semaines/')}>semaine</a> ou par <a href={url('/modules/')}>module</a>.</p></noscript>
+  </main>
 </Base>
 
 <script>
@@ -28,16 +29,21 @@ const base = url('/pagefind/');
       element: '#search',
       showSubResults: true,
       showImages: false,
-      translations: { placeholder: 'Chercher dans les fiches', zero_results: 'Aucun résultat pour [SEARCH_TERM]' },
+      translations: {
+        placeholder: 'Chercher une notion',
+        zero_results: 'Aucun résultat pour [SEARCH_TERM]. Essaie un autre mot ou un sigle.',
+        clear_search: 'Effacer',
+      },
     });
     const q = new URLSearchParams(location.search).get('q');
-    const input = el.querySelector('input');
+    const input = el.querySelector<HTMLInputElement>('input');
     if (input) {
-      input.focus();
+      input.setAttribute('aria-label', 'Rechercher dans les fiches');
       if (q) {
         input.value = q;
         input.dispatchEvent(new Event('input'));
       }
+      input.focus();
     }
   };
   s.onerror = () => {
@@ -51,25 +57,26 @@ const base = url('/pagefind/');
     padding-top: 2rem;
   }
   h1 {
-    font-size: var(--t-5);
-    font-stretch: 75%;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 0.95;
+    margin-top: 1rem;
   }
   .lede {
-    color: var(--ink-soft);
-    font-size: var(--t-2);
-    margin: 1rem 0 2rem;
+    margin: 0.6rem 0 2rem;
+    font-size: 1.1rem;
   }
   #search {
-    --pagefind-ui-primary: var(--line);
-    --pagefind-ui-text: var(--ink);
-    --pagefind-ui-background: var(--surface);
-    --pagefind-ui-border: var(--rule);
-    --pagefind-ui-tag: var(--line-tint);
-    --pagefind-ui-border-radius: 8px;
-    --pagefind-ui-font: var(--font-body);
-    max-width: 48rem;
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--text);
+    --pagefind-ui-background: var(--bg);
+    --pagefind-ui-border: var(--border-strong);
+    --pagefind-ui-tag: var(--surface);
+    --pagefind-ui-border-radius: 6px;
+    --pagefind-ui-font: var(--font);
+    --pagefind-ui-scale: 1;
+    max-width: 50rem;
+  }
+  #search :global(mark) {
+    background: var(--notice-bg);
+    color: var(--text);
+    outline: 1px solid var(--notice-text);
   }
 </style>

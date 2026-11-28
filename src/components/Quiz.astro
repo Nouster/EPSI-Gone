@@ -7,50 +7,75 @@ const { fiche } = Astro.props;
 const quiz = fiche.data.quiz;
 const letters = 'ABCDEF';
 const qcmCount = quiz.filter((q) => q.type === 'qcm').length;
+const openCount = quiz.length - qcmCount;
+const tick =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
+const cross =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
 ---
 
 {
   quiz.length > 0 && (
-    <section class="quiz" id="quiz" data-quiz={fiche.id} data-total={qcmCount} data-pagefind-ignore>
-      <header>
-        <h2>Quiz</h2>
-        <p class="intro">
-          {qcmCount} questions à choix et {quiz.length - qcmCount} question{quiz.length - qcmCount > 1 ? 's' : ''}{' '}
-          ouverte{quiz.length - qcmCount > 1 ? 's' : ''}. La correction s'affiche dès que tu réponds.
+    <section class="quiz" id="quiz" aria-labelledby="quiz-title" data-quiz={fiche.id} data-total={qcmCount} data-pagefind-ignore>
+      <div class="quiz-head">
+        <h2 id="quiz-title">Quiz</h2>
+        <p class="mode muted">
+          <span data-mode-text>Correction immédiate.</span>{' '}
+          <button type="button" class="link-like" data-open-settings aria-haspopup="dialog">
+            Changer de mode
+          </button>
         </p>
-        <p class="best" data-best hidden />
-      </header>
+      </div>
+      <p class="intro muted">
+        {qcmCount} questions à choix{openCount > 0 && <>, puis {openCount} question{openCount > 1 ? 's' : ''} ouverte{openCount > 1 ? 's' : ''} pour t'entraîner à rédiger</>}.
+        <span data-best />
+      </p>
+
+      <div class="stepper" data-stepper hidden>
+        <p class="step-label" data-step-label aria-hidden="true" />
+        <progress max={quiz.length} value="1" data-step-bar aria-label="Avancement du quiz" />
+      </div>
+
       <ol class="questions">
         {quiz.map((q, i) => (
-          <li class="q" data-type={q.type} data-answer={q.type === 'qcm' ? q.answer : undefined}>
-            <p class="prompt">
-              <span class="n">{i + 1}</span>
-              {q.question}
-            </p>
+          <li class="q" data-index={i} data-type={q.type} data-answer={q.type === 'qcm' ? q.answer : undefined}>
+            <h3 class="q-num" tabindex="-1">
+              Question {i + 1} sur {quiz.length}
+            </h3>
             {q.type === 'qcm' ? (
               <>
-                <div class="choices" role="group" aria-label={`Question ${i + 1}`}>
-                  {q.choices.map((c, j) => (
-                    <button type="button" class="choice" data-index={j}>
-                      <span class="letter" aria-hidden="true">
-                        {letters[j]}
-                      </span>
-                      <span>{c}</span>
-                    </button>
-                  ))}
-                </div>
-                <div class="feedback" aria-live="polite" hidden>
-                  <strong data-verdict />
+                <fieldset>
+                  <legend>{q.question}</legend>
+                  <div class="choices">
+                    {q.choices.map((c, j) => (
+                      <label class="choice" data-choice={j}>
+                        <input type="radio" name={`q-${i}`} value={j} />
+                        <span class="text">
+                          <span class="letter" aria-hidden="true">
+                            {letters[j]}.
+                          </span>{' '}
+                          {c}
+                        </span>
+                        <span class="mark" data-mark />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div class="feedback" data-feedback hidden tabindex="-1">
+                  <p class="verdict" data-verdict />
                   <p>{q.explanation}</p>
                 </div>
               </>
             ) : (
               <>
-                <label class="visually-hidden" for={`open-${i}`}>
-                  Ta réponse
+                <label class="open-label" for={`open-${i}`}>
+                  {q.question}
                 </label>
-                <textarea id={`open-${i}`} rows="3" placeholder="Écris ta réponse, puis compare-la aux éléments attendus." />
-                <details class="reveal">
+                <textarea id={`open-${i}`} rows="4" aria-describedby={`open-help-${i}`} />
+                <p id={`open-help-${i}`} class="muted help">
+                  Non noté. Rédige ta réponse, puis compare-la aux éléments attendus.
+                </p>
+                <details class="reveal" data-reveal>
                   <summary>Voir les éléments de réponse</summary>
                   <p>{q.answer}</p>
                 </details>
@@ -59,15 +84,45 @@ const qcmCount = quiz.filter((q) => q.type === 'qcm').length;
           </li>
         ))}
       </ol>
-      <footer class="result" data-result hidden aria-live="polite">
+
+      <p class="error" data-error role="alert" hidden />
+
+      <div class="controls" data-controls hidden>
+        <button type="button" class="btn" data-prev>
+          Question précédente
+        </button>
+        <button type="button" class="btn btn-primary" data-validate>
+          Valider ma réponse
+        </button>
+        <button type="button" class="btn btn-primary" data-next hidden>
+          Question suivante
+        </button>
+        <button type="button" class="btn btn-primary" data-finish hidden>
+          Voir mon résultat
+        </button>
+      </div>
+
+      <section class="result" data-result hidden aria-labelledby="result-title" tabindex="-1">
+        <h3 id="result-title">Ton résultat</h3>
         <p class="score">
           <span data-score />
         </p>
         <p data-comment />
-        <button type="button" class="retry" data-retry>
-          Recommencer le quiz
-        </button>
-      </footer>
+        <div class="controls">
+          <button type="button" class="btn" data-review>
+            Revoir les questions et les corrections
+          </button>
+          <button type="button" class="btn btn-primary" data-retry>
+            Recommencer le quiz
+          </button>
+        </div>
+      </section>
+
+      <p class="visually-hidden" role="status" data-live />
+      <template data-icons>
+        <span data-icon="ok" set:html={tick} />
+        <span data-icon="ko" set:html={cross} />
+      </template>
     </section>
   )
 }
@@ -78,226 +133,458 @@ const qcmCount = quiz.filter((q) => q.type === 'qcm').length;
   for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     const id = root.dataset.quiz!;
     const total = Number(root.dataset.total);
-    const result = root.querySelector<HTMLElement>('[data-result]')!;
-    const best = root.querySelector<HTMLElement>('[data-best]')!;
-    let answered = 0;
-    let score = 0;
+    const items = [...root.querySelectorAll<HTMLLIElement>('.q')];
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const live = $('[data-live]');
+    const error = $('[data-error]');
+    const btn = {
+      prev: $<HTMLButtonElement>('[data-prev]'),
+      validate: $<HTMLButtonElement>('[data-validate]'),
+      next: $<HTMLButtonElement>('[data-next]'),
+      finish: $<HTMLButtonElement>('[data-finish]'),
+    };
+    const icons = root.querySelector<HTMLTemplateElement>('[data-icons]')!.content;
+    const icon = (k: 'ok' | 'ko') => (icons.querySelector(`[data-icon="${k}"]`) as HTMLElement).innerHTML;
+    const result = $('[data-result]');
 
+    let mode: 'immediate' | 'exam' = 'immediate';
+    let current = 0;
+    let answers: (number | null)[] = [];
+    let checked: boolean[] = [];
+
+    const announce = (t: string) => {
+      live.textContent = '';
+      requestAnimationFrame(() => (live.textContent = t));
+    };
     const showBest = () => {
       const prev = readProgress()[id];
-      if (prev) {
-        best.hidden = false;
-        best.textContent = `Ton meilleur score : ${prev.score}/${prev.total}`;
-      }
+      $('[data-best]').textContent = prev ? `Ton meilleur score : ${prev.score} sur ${prev.total}.` : '';
     };
-    showBest();
+    const readMode = () => {
+      mode = document.documentElement.dataset.quiz === 'exam' ? 'exam' : 'immediate';
+      $('[data-mode-text]').textContent =
+        mode === 'exam' ? 'Mode examen : correction à la fin.' : 'Correction immédiate.';
+    };
 
-    root.querySelectorAll<HTMLElement>('.q[data-type="qcm"]').forEach((q) => {
-      const good = Number(q.dataset.answer);
-      const buttons = [...q.querySelectorAll<HTMLButtonElement>('.choice')];
-      const fb = q.querySelector<HTMLElement>('.feedback')!;
-      buttons.forEach((b) =>
-        b.addEventListener('click', () => {
-          if (q.dataset.done) return;
-          q.dataset.done = '';
-          const picked = Number(b.dataset.index);
-          const ok = picked === good;
-          buttons.forEach((x, j) => {
-            x.disabled = true;
-            if (j === good) x.dataset.state = 'good';
-            else if (j === picked) x.dataset.state = 'bad';
-          });
-          fb.hidden = false;
-          fb.dataset.ok = String(ok);
-          fb.querySelector('[data-verdict]')!.textContent = ok ? 'Bonne réponse.' : 'Pas tout à fait.';
-          answered++;
-          if (ok) score++;
-          if (answered === total) finish();
-        }),
-      );
-    });
+    function reveal(li: HTMLLIElement) {
+      if (li.dataset.type !== 'qcm') {
+        li.querySelector<HTMLDetailsElement>('[data-reveal]')!.hidden = false;
+        return;
+      }
+      const i = Number(li.dataset.index);
+      const good = Number(li.dataset.answer);
+      const picked = answers[i];
+      li.querySelectorAll<HTMLLabelElement>('.choice').forEach((lab) => {
+        const j = Number(lab.dataset.choice);
+        const mark = lab.querySelector<HTMLElement>('[data-mark]')!;
+        lab.querySelector('input')!.disabled = true;
+        if (j === good) {
+          lab.dataset.state = 'good';
+          mark.innerHTML = `${icon('ok')}${j === picked ? 'Ta réponse, correcte' : 'Bonne réponse'}`;
+        } else if (j === picked) {
+          lab.dataset.state = 'bad';
+          mark.innerHTML = `${icon('ko')}Ta réponse`;
+        }
+      });
+      const fb = li.querySelector<HTMLElement>('[data-feedback]')!;
+      const ok = picked === good;
+      fb.hidden = false;
+      fb.dataset.ok = String(ok);
+      fb.querySelector('[data-verdict]')!.innerHTML =
+        picked === null ? 'Sans réponse.' : ok ? `${icon('ok')}Bonne réponse.` : `${icon('ko')}Pas tout à fait.`;
+      return ok;
+    }
+
+    function show(i: number, focus = true) {
+      current = i;
+      items.forEach((li, k) => (li.hidden = k !== i));
+      const li = items[i];
+      const isLast = i === items.length - 1;
+      const isQcm = li.dataset.type === 'qcm';
+      const done = checked[i];
+      error.hidden = true;
+      $('[data-step-label]').textContent = `Question ${i + 1} sur ${items.length}`;
+      $<HTMLProgressElement>('[data-step-bar]').value = i + 1;
+      btn.prev.hidden = i === 0;
+      btn.validate.hidden = !isQcm || done;
+      btn.validate.textContent = mode === 'exam' ? (isLast ? 'Enregistrer et terminer' : 'Enregistrer et continuer') : 'Valider ma réponse';
+      btn.next.hidden = isLast || (isQcm && !done);
+      btn.finish.hidden = !isLast || (isQcm && !done);
+      // En mode examen, les éléments de réponse des questions ouvertes attendent la fin
+      if (!isQcm) li.querySelector<HTMLDetailsElement>('[data-reveal]')!.hidden = mode === 'exam' && !result.dataset.finished;
+      if (focus) li.querySelector<HTMLElement>('.q-num')!.focus();
+    }
+
+    function validate() {
+      const li = items[current];
+      const sel = li.querySelector<HTMLInputElement>('input:checked');
+      if (!sel) {
+        error.textContent = 'Choisis une réponse avant de continuer.';
+        error.hidden = false;
+        return;
+      }
+      answers[current] = Number(sel.value);
+      checked[current] = true;
+      if (mode === 'immediate') {
+        const ok = reveal(li);
+        show(current, false);
+        const fb = li.querySelector<HTMLElement>('[data-feedback]')!;
+        fb.focus();
+        announce(ok ? 'Bonne réponse.' : 'Pas tout à fait. La correction est affichée.');
+      } else {
+        // examen : on verrouille la réponse sans la corriger
+        li.querySelectorAll('input').forEach((x) => (x.disabled = true));
+        if (current === items.length - 1) finish();
+        else show(current + 1);
+      }
+    }
 
     function finish() {
+      const qcm = items.filter((li) => li.dataset.type === 'qcm');
+      const score = qcm.filter((li) => answers[Number(li.dataset.index)] === Number(li.dataset.answer)).length;
+      result.dataset.finished = '';
+      items.forEach((li) => (li.hidden = true));
+      $('[data-controls]').hidden = true;
+      $('[data-stepper]').hidden = true;
       result.hidden = false;
-      result.querySelector('[data-score]')!.textContent = `${score}/${total}`;
-      const ratio = score / total;
-      result.querySelector('[data-comment]')!.textContent =
-        ratio === 1
+      $('[data-score]').textContent = `${score} sur ${total}`;
+      const r = score / total;
+      $('[data-comment]').textContent =
+        r === 1
           ? 'Sans faute. Tu arrives en cours avec une longueur d’avance.'
-          : ratio >= 0.7
+          : r >= 0.7
             ? 'Solide. Relis les explications des questions manquées.'
             : 'Relis les notions clés de la fiche, puis retente le quiz.';
       saveResult(id, { score, total, at: new Date().toISOString() });
       showBest();
+      result.focus();
     }
 
-    root.querySelector('[data-retry]')!.addEventListener('click', () => {
-      answered = 0;
-      score = 0;
+    function review() {
       result.hidden = true;
-      root.querySelectorAll<HTMLElement>('.q[data-type="qcm"]').forEach((q) => {
-        delete q.dataset.done;
-        q.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) => {
-          b.disabled = false;
-          delete b.dataset.state;
-        });
-        q.querySelector<HTMLElement>('.feedback')!.hidden = true;
+      items.forEach((li) => {
+        li.hidden = false;
+        if (li.dataset.type === 'qcm') reveal(li);
+        else li.querySelector<HTMLDetailsElement>('[data-reveal]')!.hidden = false;
       });
-      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      result.hidden = false;
+      items[0].querySelector<HTMLElement>('.q-num')!.focus();
+    }
+
+    function start() {
+      readMode();
+      answers = items.map(() => null);
+      checked = items.map((li) => li.dataset.type !== 'qcm');
+      delete result.dataset.finished;
+      result.hidden = true;
+      items.forEach((li) => {
+        li.querySelectorAll<HTMLInputElement>('input').forEach((x) => {
+          x.disabled = false;
+          x.checked = false;
+        });
+        li.querySelectorAll<HTMLElement>('.choice').forEach((c) => {
+          delete c.dataset.state;
+          c.querySelector<HTMLElement>('[data-mark]')!.innerHTML = '';
+        });
+        const fb = li.querySelector<HTMLElement>('[data-feedback]');
+        if (fb) fb.hidden = true;
+      });
+      $('[data-controls]').hidden = false;
+      $('[data-stepper]').hidden = false;
+      showBest();
+    }
+
+    btn.validate.addEventListener('click', validate);
+    btn.next.addEventListener('click', () => show(current + 1));
+    btn.prev.addEventListener('click', () => show(current - 1));
+    btn.finish.addEventListener('click', finish);
+    $('[data-review]').addEventListener('click', review);
+    $('[data-retry]').addEventListener('click', () => {
+      start();
+      show(0);
     });
+    root.addEventListener('change', () => (error.hidden = true));
+    document.addEventListener('prefs-change', () => {
+      const before = mode;
+      readMode();
+      if (before !== mode && !result.dataset.finished && checked.every((c, i) => c === (items[i].dataset.type !== 'qcm'))) show(current, false);
+    });
+
+    start();
+    show(0, false);
   }
 </script>
 
 <style>
   .quiz {
     margin-top: 3.5rem;
-    padding: clamp(1.25rem, 4vw, 2.25rem);
+    padding: clamp(1.25rem, 4vw, 2rem);
     background: var(--surface);
-    border-radius: var(--r-m);
-    border: 1px solid var(--rule);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
   }
-  .quiz h2 {
-    font-size: var(--t-4);
-    font-stretch: 80%;
+  .quiz-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
   }
-  .intro,
-  .best {
-    color: var(--ink-soft);
-    margin: 0.4rem 0 0;
+  .quiz-head h2 {
+    font-size: 1.6rem;
   }
-  .best {
-    color: var(--ok);
-    font-weight: 700;
+  .mode {
+    font-size: 0.9rem;
+  }
+  .link-like {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .intro {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .stepper {
+    margin-top: 1.5rem;
+  }
+  .step-label {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .stepper progress {
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    margin-top: 0.4rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: var(--border);
+    overflow: hidden;
+    appearance: none;
+  }
+  .stepper progress::-webkit-progress-bar {
+    background: var(--border);
+  }
+  .stepper progress::-webkit-progress-value {
+    background: var(--accent);
+  }
+  .stepper progress::-moz-progress-bar {
+    background: var(--accent);
   }
   .questions {
     list-style: none;
     padding: 0;
-    margin: 2rem 0 0;
+    margin-top: 1.5rem;
     display: grid;
-    gap: 2rem;
+    gap: 2.5rem;
   }
-  .prompt {
+  .q-num {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .q-num:focus {
+    outline: none;
+  }
+  .q-num:focus-visible {
+    outline: 3px solid var(--focus);
+  }
+  .stepper:not([hidden]) ~ .questions .q-num {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend,
+  .open-label {
+    display: block;
+    padding: 0;
+    font-size: 1.25rem;
     font-weight: 700;
-    margin: 0 0 0.75rem;
-    display: flex;
-    gap: 0.75rem;
-    font-size: var(--t-2);
-    line-height: 1.35;
-  }
-  .n {
-    flex: none;
-    font-family: var(--font-display);
-    font-stretch: 75%;
-    color: var(--line);
-    min-width: 1.5rem;
+    line-height: 1.4;
   }
   .choices {
+    margin-top: 1rem;
     display: grid;
-    gap: 0.5rem;
-    padding-left: 2.25rem;
+    gap: 0.6rem;
   }
   .choice {
     display: flex;
-    gap: 0.75rem;
-    align-items: baseline;
-    text-align: left;
-    font: inherit;
-    color: inherit;
-    padding: 0.65rem 0.9rem;
-    background: var(--paper);
-    border: 2px solid transparent;
-    border-radius: var(--r-s);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    min-height: 3.25rem;
+    padding: 0.6rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
     cursor: pointer;
   }
-  .choice:hover:not(:disabled) {
-    border-color: var(--line);
+  .choice:hover:not([data-state]) {
+    border-color: var(--accent);
   }
-  .choice:disabled {
-    cursor: default;
+  .choice:has(input:checked):not([data-state]) {
+    border: 2px solid var(--accent);
+    background: var(--accent-tint);
+  }
+  .choice input {
+    flex: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .choice .text {
+    flex: 1 1 14rem;
   }
   .letter {
     font-weight: 700;
-    color: var(--ink-soft);
+    color: var(--muted);
+  }
+  .choice[data-state] {
+    cursor: default;
   }
   .choice[data-state='good'] {
     background: var(--ok-tint);
-    border-color: var(--ok);
+    border: 2px solid var(--ok);
+    font-weight: 700;
   }
   .choice[data-state='bad'] {
     background: var(--ko-tint);
-    border-color: var(--ko);
+    border: 2px solid var(--ko);
   }
-  .choice:disabled:not([data-state]) {
-    opacity: 0.55;
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .choice[data-state='good'] .mark {
+    color: var(--ok);
+  }
+  .choice[data-state='bad'] .mark {
+    color: var(--ko);
   }
   .feedback {
-    margin: 0.75rem 0 0 2.25rem;
-    padding-left: 1rem;
-    border-left: 4px solid var(--ok);
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg);
+    border: 2px solid var(--ok);
+    border-radius: var(--radius);
   }
   .feedback[data-ok='false'] {
-    border-left-color: var(--ko);
+    border-color: var(--ko);
   }
-  .feedback p {
-    margin: 0.25rem 0 0;
+  .verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    color: var(--ok);
+  }
+  .feedback[data-ok='false'] .verdict {
+    color: var(--ko);
+  }
+  .feedback p + p {
+    margin-top: 0.3rem;
   }
   textarea {
-    width: calc(100% - 2.25rem);
-    margin-left: 2.25rem;
+    display: block;
+    width: 100%;
+    margin-top: 0.75rem;
     font: inherit;
-    color: inherit;
-    background: var(--paper);
-    border: 2px solid var(--rule);
-    border-radius: var(--r-s);
-    padding: 0.65rem 0.9rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 0.7rem 0.9rem;
     resize: vertical;
   }
+  .help {
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+  }
   .reveal {
-    margin: 0.6rem 0 0 2.25rem;
+    margin-top: 0.75rem;
   }
   .reveal summary {
     cursor: pointer;
     font-weight: 700;
-    color: var(--line);
+    color: var(--accent);
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+  .reveal summary::before {
+    content: '▸';
+    margin-right: 0.5rem;
+  }
+  .reveal[open] summary::before {
+    content: '▾';
+  }
+  .reveal summary::-webkit-details-marker {
+    display: none;
   }
   .reveal p {
-    margin: 0.5rem 0 0;
-    padding-left: 1rem;
-    border-left: 4px solid var(--line);
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .error {
+    margin-top: 1rem;
+    font-weight: 700;
+    color: var(--ko);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .controls [data-prev] {
+    margin-right: auto;
+  }
+  .controls [hidden] {
+    display: none;
   }
   .result {
-    margin-top: 2.5rem;
+    margin-top: 2rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--border);
+  }
+  .result:focus {
+    outline: none;
+  }
+  .result h3 {
+    font-size: 1.2rem;
   }
   .score {
-    font-family: var(--font-display);
-    font-size: var(--t-5);
-    font-weight: 800;
-    font-stretch: 75%;
-    margin: 0;
-    line-height: 1;
-  }
-  .retry {
-    font: inherit;
+    font-size: 2.5rem;
     font-weight: 700;
-    padding: 0.6rem 1.1rem;
-    border-radius: 999px;
-    border: 2px solid var(--line);
-    background: transparent;
-    color: var(--line);
-    cursor: pointer;
+    line-height: 1.2;
+    margin: 0.25rem 0;
   }
-  @media (max-width: 34rem) {
-    .choices,
-    .feedback,
-    .reveal {
-      padding-left: 0;
-      margin-left: 0;
-    }
-    textarea {
-      width: 100%;
-      margin-left: 0;
+  @media (forced-colors: active) {
+    .choice[data-state='good'],
+    .choice[data-state='bad'],
+    .feedback {
+      border: 3px solid CanvasText;
     }
   }
 </style>

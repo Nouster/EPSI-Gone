@@ -1,0 +1,152 @@
+---
+// Mise en page à deux colonnes : la liste des semaines, puis le contenu.
+// Sur petit écran, la liste se replie dans un bouton « Semaines de l'année ».
+import { getWeeks, getFiches, fichesOfWeek, checklistCount, fmt, url } from '../lib/content';
+
+interface Props {
+  current?: string; // date de début de la semaine affichée
+}
+const { current } = Astro.props;
+const weeks = await getWeeks();
+const fiches = await getFiches();
+const yearLabel = `${weeks[0]?.data.start.slice(0, 4)}–${Number(weeks[0]?.data.start.slice(0, 4)) + 1}`;
+const items = weeks.map((w) => {
+  const list = fichesOfWeek(w, fiches);
+  return {
+    start: w.data.start,
+    end: w.data.days.at(-1)!.date,
+    label: `${fmt.dateNum(w.data.start)} ${fmt.month(w.data.start)}`,
+    long: fmt.long(w.data.start),
+    quizIds: list.filter((f) => f.data.quiz.length).map((f) => f.id),
+    checkIds: list.filter((f) => f.data.kind === 'projet' && checklistCount(f)).map((f) => `${f.id}:${checklistCount(f)}`),
+  };
+});
+---
+
+<div class="wrap layout">
+  <details class="weeks" open data-weeks>
+    <summary>Semaines de l'année</summary>
+    <nav aria-label="Semaines de l'année">
+      <p class="year muted" aria-hidden="true">Année {yearLabel}</p>
+      <ol>
+        {
+          items.map((w) => (
+            <li data-start={w.start} data-end={w.end} data-quiz={w.quizIds.join(',')}>
+              <a class="plain-link" href={url(`/semaines/${w.start}/`)} aria-current={w.start === current ? 'page' : undefined}>
+                <span>
+                  <span aria-hidden="true">{w.label}</span>
+                  <span class="visually-hidden">Semaine du {w.long}</span>
+                </span>
+                <span class="state" data-state-text />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </details>
+  <main id="contenu" tabindex="-1">
+    <slot />
+  </main>
+</div>
+
+<script>
+  import { readProgress } from '../scripts/progress';
+  const details = document.querySelector<HTMLDetailsElement>('[data-weeks]');
+  const mq = window.matchMedia('(max-width: 60rem)');
+  const sync = () => details && (details.open = !mq.matches);
+  sync();
+  mq.addEventListener('change', sync);
+
+  const p = readProgress();
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  let nextFound = false;
+  document.querySelectorAll<HTMLElement>('.weeks li').forEach((li) => {
+    const ids = li.dataset.quiz ? li.dataset.quiz.split(',') : [];
+    const done = ids.filter((id) => p[id]).length;
+    const el = li.querySelector<HTMLElement>('[data-state-text]')!;
+    const past = li.dataset.end! < today;
+    if (!past && !nextFound) {
+      nextFound = true;
+      el.textContent = li.dataset.start! <= today ? 'En cours' : 'À venir';
+    } else if (ids.length) {
+      el.textContent = `${done}/${ids.length} quiz`;
+      if (done === ids.length) el.dataset.done = '';
+    } else {
+      el.textContent = past ? 'Passée' : '';
+    }
+  });
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+    padding-top: 2rem;
+  }
+  main {
+    min-width: 0;
+  }
+  main:focus {
+    outline: none;
+  }
+  .weeks summary {
+    display: none;
+  }
+  .year {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .weeks a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius);
+  }
+  .weeks a:hover {
+    background: var(--surface);
+  }
+  .weeks a[aria-current='page'] {
+    background: var(--accent-tint);
+    color: var(--accent-strong);
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .state {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: right;
+  }
+  .state[data-done] {
+    color: var(--ok);
+    font-weight: 700;
+  }
+  @media (max-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+      padding-top: 1rem;
+    }
+    .weeks summary {
+      display: list-item;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+    .weeks[open] summary {
+      margin-bottom: 0.75rem;
+    }
+  }
+</style>

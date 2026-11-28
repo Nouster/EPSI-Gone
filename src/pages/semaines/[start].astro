@@ -1,89 +1,21 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Agenda from '../../components/Agenda.astro';
-import FicheList from '../../components/FicheList.astro';
-import { getWeeks, getFiches, fichesOfWeek, weekTitle, url, type Week } from '../../lib/content';
+import WithWeeks from '../../components/WithWeeks.astro';
+import WeekView from '../../components/WeekView.astro';
+import { getWeeks, getFiches, weekTitle, type Week } from '../../lib/content';
 
 export async function getStaticPaths() {
   const weeks = await getWeeks();
-  return weeks.map((w, i) => ({
-    params: { start: w.data.start },
-    props: { week: w, prev: weeks[i - 1], next: weeks[i + 1] },
-  }));
+  return weeks.map((w) => ({ params: { start: w.data.start }, props: { week: w } }));
 }
-interface Props {
-  week: Week;
-  prev?: Week;
-  next?: Week;
-}
-const { week, prev, next } = Astro.props;
+const { week } = Astro.props as { week: Week };
+const weeks = await getWeeks();
 const fiches = await getFiches();
-const list = fichesOfWeek(week, fiches);
 const title = weekTitle(week.data.start);
 ---
 
 <Base title={title} current="semaines" description={`Agenda et fiches de préparation : ${title.toLowerCase()}.`}>
-  <div class="wrap page">
-    <a class="back" href={url('/semaines/')}>Toutes les semaines</a>
-    <h1>{title}</h1>
-    {week.data.note && <p class="note">{week.data.note}</p>}
-    <div class="box">
-      <Agenda week={week} fiches={fiches} />
-    </div>
-    <h2>Fiches</h2>
-    <FicheList fiches={list} />
-    <nav class="around" aria-label="Semaines voisines">
-      {prev ? <a href={url(`/semaines/${prev.data.start}/`)}>{weekTitle(prev.data.start)}</a> : <span />}
-      {next && <a href={url(`/semaines/${next.data.start}/`)}>{weekTitle(next.data.start)}</a>}
-    </nav>
-  </div>
+  <WithWeeks current={week.data.start}>
+    <WeekView week={week} weeks={weeks} fiches={fiches} />
+  </WithWeeks>
 </Base>
-
-<style>
-  .page {
-    padding-top: 2rem;
-  }
-  .back {
-    font-weight: 700;
-    color: var(--line);
-    font-size: var(--t-0);
-  }
-  h1 {
-    font-size: var(--t-5);
-    font-stretch: 75%;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin: 0.75rem 0 1.5rem;
-    line-height: 0.95;
-  }
-  .note {
-    margin: -0.75rem 0 1.5rem;
-    font-weight: 700;
-    color: var(--signal-ink);
-    background: var(--signal);
-    display: inline-block;
-    padding: 0.15rem 0.7rem;
-    border-radius: 999px;
-  }
-  .box {
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-m);
-    padding: 0.75rem clamp(1rem, 3vw, 2rem);
-  }
-  h2 {
-    font-size: var(--t-3);
-    font-stretch: 85%;
-    margin: 3rem 0 1rem;
-  }
-  .around {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 2.5rem;
-  }
-  .around a {
-    font-weight: 700;
-    color: var(--line);
-  }
-</style>

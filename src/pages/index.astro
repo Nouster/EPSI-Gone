@@ -1,125 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import YearLine from '../components/YearLine.astro';
-import Agenda from '../components/Agenda.astro';
-import FicheList from '../components/FicheList.astro';
-import { getWeeks, getFiches, fichesOfWeek, defaultWeek, weekTitle, url } from '../lib/content';
+import WithWeeks from '../components/WithWeeks.astro';
+import WeekView from '../components/WeekView.astro';
+import { getWeeks, getFiches, defaultWeek } from '../lib/content';
 
 const weeks = await getWeeks();
 const fiches = await getFiches();
 const week = defaultWeek(weeks);
-const weekFiches = fichesOfWeek(week, fiches);
-const idx = weeks.indexOf(week);
-const modes = new Set(week.data.days.flatMap((d) => d.slots.map((s) => s.mode)));
 ---
 
-<Base current="accueil">
-  <section class="hero">
-    <div class="wrap">
-      <YearLine weeks={weeks} fiches={fiches} />
-      <div class="headline">
-        <p class="kicker" data-countdown data-start={week.data.start} data-end={week.data.days.at(-1)!.date}>
-          Prochaine semaine à l'école
-        </p>
-        <h1>{weekTitle(week.data.start)}</h1>
-        <p class="lede">
-          {weekFiches.length} fiches à préparer
-          {modes.size === 2 ? ', entre présentiel et distanciel' : modes.has('distanciel') ? ', toute la semaine à distance' : ', en présentiel'}.
-          {week.data.note && <> {week.data.note}.</>}
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap week">
-    <div class="agenda-col">
-      <h2>Agenda</h2>
-      <Agenda week={week} fiches={fiches} />
-    </div>
-  </section>
-
-  <section class="wrap">
-    <h2 class="sec">Les fiches de la semaine</h2>
-    <FicheList fiches={weekFiches} />
-    <nav class="around" aria-label="Autres semaines">
-      {idx > 0 && <a href={url(`/semaines/${weeks[idx - 1].data.start}/`)}>Semaine précédente</a>}
-      <a href={url('/semaines/')}>Toutes les semaines</a>
-      {idx < weeks.length - 1 && <a href={url(`/semaines/${weeks[idx + 1].data.start}/`)}>Semaine suivante</a>}
-    </nav>
-  </section>
+<Base current="semaines">
+  <WithWeeks current={week.data.start}>
+    <WeekView week={week} weeks={weeks} fiches={fiches} home />
+  </WithWeeks>
 </Base>
-
-<script>
-  const el = document.querySelector<HTMLElement>('[data-countdown]');
-  if (el) {
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
-    const { start, end } = el.dataset as { start: string; end: string };
-    const days = Math.round((Date.parse(start) - Date.parse(today)) / 86400000);
-    if (today >= start && today <= end) el.textContent = 'Cette semaine à l’école';
-    else if (days === 1) el.textContent = 'À l’école demain';
-    else if (days > 1) el.textContent = `À l’école dans ${days} jours`;
-  }
-</script>
-
-<style>
-  .hero {
-    padding-top: 1.5rem;
-    background: linear-gradient(to bottom, var(--surface), var(--paper));
-    border-bottom: 1px solid var(--rule);
-  }
-  .headline {
-    padding-block: 1.5rem 3rem;
-  }
-  .kicker {
-    margin: 0 0 0.5rem;
-    font-weight: 700;
-    color: var(--signal-ink);
-    background: var(--signal);
-    display: inline-block;
-    padding: 0.15rem 0.7rem;
-    border-radius: 999px;
-    font-size: var(--t-0);
-  }
-  h1 {
-    font-size: var(--t-5);
-    font-weight: 800;
-    font-stretch: 75%;
-    letter-spacing: -0.02em;
-    line-height: 0.95;
-  }
-  .lede {
-    font-size: var(--t-2);
-    color: var(--ink-soft);
-    margin: 1rem 0 0;
-    max-width: var(--measure);
-  }
-  .week {
-    margin-top: 2.5rem;
-  }
-  h2,
-  .sec {
-    font-size: var(--t-3);
-    font-stretch: 85%;
-    margin-bottom: 1rem;
-  }
-  .sec {
-    margin-top: 3rem;
-  }
-  .agenda-col {
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: var(--r-m);
-    padding: 1.5rem clamp(1rem, 3vw, 2rem) 0.75rem;
-  }
-  .around {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 2rem;
-  }
-  .around a {
-    font-weight: 700;
-    color: var(--line);
-  }
-</style>
