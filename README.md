@@ -34,4 +34,4 @@ Le site est public : les intervenants n'apparaissent que par leurs initiales, et
 
 ## Logo
 
-Le logo « EPSI Gone » est original. Un emplacement est prévu pour un logo officiel (`public/brand/logo-ecole.svg`), à n'ajouter qu'avec l'accord de l'école. Ce projet est personnel et sans lien officiel avec l'école.
+Logo de l'EPSI (version blanche) utilisé avec l'accord de l'école, dans le cadre d'un projet d'étudiant à but non commercial. Fichiers dans `public/brand/` : sans signature pour l'en-tête, complet pour le pied de page. Le favicon reprend le pictogramme du logo.

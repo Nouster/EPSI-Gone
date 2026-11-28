@@ -28,7 +28,8 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="icon" type="image/png" href={url('/favicon.png')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
       // Applique les réglages d'affichage avant le premier rendu (pas de flash).
@@ -75,6 +76,7 @@ const nav = [
 
     <footer class="site-footer">
       <div class="wrap foot">
+        <img class="foot-logo" src={url('/brand/epsi-logo-blanc-complet.png')} alt="EPSI, l'école d'ingénierie informatique" width="455" height="240" loading="lazy" />
         <ul>
           <li>
             <button type="button" class="link-btn" data-open-settings aria-haspopup="dialog">Paramètres d'affichage</button>
@@ -84,7 +86,7 @@ const nav = [
         </ul>
         <p class="muted">
           Fiches de préparation générées chaque semaine, à compléter par le cours lui-même. Vérifie ton emploi du temps HYP
-          pour d'éventuels changements. Projet personnel d'étudiant, sans lien officiel avec l'école.
+          pour d'éventuels changements. Projet d'étudiant à but non commercial ; logo de l'EPSI utilisé avec l'accord de l'école.
         </p>
       </div>
     </footer>
@@ -108,8 +110,25 @@ const nav = [
     top: 1rem;
   }
   .site-header {
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
+    border-bottom: 1px solid var(--header-border);
+    background: var(--header-bg);
+    color: var(--header-text);
+  }
+  .site-header :focus-visible,
+  .site-footer :focus-visible {
+    outline-color: var(--header-focus);
+  }
+  .site-header .main-nav a {
+    color: var(--header-text);
+  }
+  .site-header .btn {
+    background: transparent;
+    border-color: var(--header-accent);
+    color: var(--header-accent);
+  }
+  .site-header .btn:hover {
+    background: var(--header-field);
+    color: var(--header-text);
   }
   .bar {
     display: flex;
@@ -134,7 +153,7 @@ const nav = [
   }
   .main-nav a[aria-current='page'] {
     font-weight: 700;
-    box-shadow: inset 0 -3px 0 var(--accent);
+    box-shadow: inset 0 -3px 0 var(--header-accent);
   }
   .search {
     display: flex;
@@ -145,11 +164,15 @@ const nav = [
     width: 14rem;
     min-height: 2.75rem;
     padding: 0 0.8rem;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--header-muted);
     border-right: 0;
     border-radius: var(--radius) 0 0 var(--radius);
-    background: var(--bg);
-    color: var(--text);
+    background: var(--header-field);
+    color: var(--header-text);
+  }
+  .search input::placeholder {
+    color: var(--header-muted);
+    opacity: 1;
   }
   .search-btn {
     display: inline-flex;
@@ -157,10 +180,10 @@ const nav = [
     justify-content: center;
     width: 2.75rem;
     min-height: 2.75rem;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--header-muted);
     border-radius: 0 var(--radius) var(--radius) 0;
-    background: var(--surface);
-    color: var(--text);
+    background: var(--header-field);
+    color: var(--header-text);
     cursor: pointer;
   }
   @media (max-width: 48rem) {
@@ -175,9 +198,28 @@ const nav = [
   }
   .site-footer {
     margin-top: 4rem;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--header-bg);
+    color: var(--header-muted);
     font-size: 0.9rem;
+  }
+  .site-footer a,
+  .site-footer .link-btn {
+    color: var(--header-accent);
+  }
+  .foot-logo {
+    display: block;
+    height: 4.5rem;
+    width: auto;
+    margin-bottom: 0.5rem;
+  }
+  @media (forced-colors: active) {
+    .foot-logo {
+      forced-color-adjust: none;
+      background: #000;
+    }
+  }
+  .foot .muted {
+    color: var(--header-muted);
   }
   .foot {
     padding-block: 1.5rem 2rem;

@@ -1,41 +1,38 @@
 ---
-import { existsSync } from 'node:fs';
 import { url } from '../lib/content';
-
-// Emplacement prévu pour un logo officiel : déposer le fichier dans
-// public/brand/logo-ecole.svg (uniquement avec l'accord de l'école).
-const schoolLogo = existsSync(new URL('../../public/brand/logo-ecole.svg', import.meta.url));
+// Logo de l'EPSI (version blanche, sans signature), utilisé avec l'accord de l'école.
 ---
 
-<a class="logo plain-link" href={url('/')}>
-  <svg viewBox="0 0 64 64" aria-hidden="true">
-    <rect width="64" height="64" rx="14" fill="var(--accent)"></rect>
-    <path d="M8 40 H24 C30 40 30 24 36 24 H56" fill="none" stroke="var(--on-accent)" stroke-width="6" stroke-linecap="round"></path>
-    <circle cx="18" cy="40" r="7" fill="var(--accent)" stroke="var(--on-accent)" stroke-width="4"></circle>
-    <circle cx="46" cy="24" r="7" fill="var(--accent)" stroke="var(--on-accent)" stroke-width="4"></circle>
-  </svg>
-  <span>EPSI Gone<span class="visually-hidden">, accueil</span></span>
-  {schoolLogo && <img class="school" src={url('/brand/logo-ecole.svg')} alt="" />}
+<a class="logo" href={url('/')}>
+  <img src={url('/brand/epsi-logo-blanc.png')} alt="EPSI" width="491" height="160" />
+  <span class="name">Gone<span class="visually-hidden">, accueil</span></span>
 </a>
 
 <style>
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.75rem;
+    color: var(--header-text);
+    text-decoration: none;
     font-weight: 700;
-    font-size: 1.15rem;
-    text-decoration: none !important;
+    font-size: 1.2rem;
+    letter-spacing: normal;
   }
-  svg {
-    width: 2rem;
-    height: 2rem;
-    flex: none;
+  img {
+    display: block;
+    height: 2.4rem;
+    width: auto;
   }
-  .school {
-    height: 1.6rem;
-    margin-left: 0.4rem;
-    padding-left: 0.8rem;
-    border-left: 1px solid var(--border);
+  .name {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--header-border);
+    line-height: 1.6rem;
+  }
+  @media (forced-colors: active) {
+    img {
+      forced-color-adjust: none;
+      background: #000;
+    }
   }
 </style>
