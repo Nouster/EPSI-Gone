@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getFiches, groupByModule, url, weekTitle } from '../../lib/content';
+
+const modules = groupByModule(await getFiches());
+---
+
+<Base title="Modules" current="modules">
+  <div class="wrap page">
+    <h1>Modules</h1>
+    <p class="lede">Un module revient souvent sur plusieurs semaines. Ici, toutes ses fiches sont réunies pour réviser d'un bloc.</p>
+    <ul class="mods">
+      {
+        modules.map((m) => (
+          <li>
+            <a href={url(`/modules/${m.module}/`)}>
+              <span class="t">{m.title}</span>
+              <span class="s">
+                {m.fiches.length} fiche{m.fiches.length > 1 ? 's' : ''}, depuis la {weekTitle(m.fiches[0].data.week).toLowerCase()}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: 2rem;
+  }
+  h1 {
+    font-size: var(--t-5);
+    font-stretch: 75%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+  .lede {
+    color: var(--ink-soft);
+    font-size: var(--t-2);
+    max-width: var(--measure);
+    margin: 1rem 0 2rem;
+  }
+  .mods {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    columns: 2 22rem;
+    column-gap: 2.5rem;
+  }
+  li {
+    break-inside: avoid;
+    border-top: 1px solid var(--rule);
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    padding: 0.9rem 0;
+    text-decoration: none;
+  }
+  .t {
+    font-family: var(--font-display);
+    font-size: var(--t-2);
+    font-weight: 700;
+  }
+  a:hover .t {
+    color: var(--line);
+  }
+  .s {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+</style>

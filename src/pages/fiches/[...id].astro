@@ -1,0 +1,359 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Quiz from '../../components/Quiz.astro';
+import {
+  getWeeks,
+  getFiches,
+  fichesOfWeek,
+  slotsOfFiche,
+  weekTitle,
+  fmt,
+  url,
+  KIND_LABEL,
+  MODE_LABEL,
+  type Fiche,
+  type Week,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  const weeks = await getWeeks();
+  const fiches = await getFiches();
+  return fiches.map((f) => {
+    const week = weeks.find((w) => w.data.start === f.data.week)!;
+    const order = fichesOfWeek(week, fiches);
+    const i = order.findIndex((x) => x.id === f.id);
+    const sameModule = fiches.filter((x) => x.data.module === f.data.module && x.id !== f.id);
+    return {
+      params: { id: f.id },
+      props: { fiche: f, week, prev: order[i - 1], next: order[i + 1], sameModule },
+    };
+  });
+}
+interface Props {
+  fiche: Fiche;
+  week: Week;
+  prev?: Fiche;
+  next?: Fiche;
+  sameModule: Fiche[];
+}
+const { fiche, week, prev, next, sameModule } = Astro.props;
+const { Content, headings } = await render(fiche);
+const toc = headings.filter((h) => h.depth === 2);
+const slots = slotsOfFiche(fiche, week);
+const modes = [...new Set(slots.map((s) => s.mode))];
+---
+
+<Base title={fiche.data.title} description={fiche.data.summary} current="semaines">
+  <article class="wrap fiche" data-pagefind-body>
+    <header class="head">
+      <p class="crumbs">
+        <a href={url(`/semaines/${week.data.start}/`)}>{weekTitle(week.data.start)}</a>
+        <span aria-hidden="true">/</span>
+        <a href={url(`/modules/${fiche.data.module}/`)} data-pagefind-filter="module">{fiche.data.moduleTitle}</a>
+      </p>
+      <h1>{fiche.data.title}</h1>
+      <p class="summary">{fiche.data.summary}</p>
+      <div class="facts">
+        {fiche.data.kind !== 'cours' && (
+          <span class="chip" data-kind={fiche.data.kind}>
+            {KIND_LABEL[fiche.data.kind]}
+          </span>
+        )}
+        {modes.map((m) => (
+          <span class="chip" data-mode={m}>
+            {MODE_LABEL[m]}
+          </span>
+        ))}
+        {fiche.data.instructor && <span class="who">Intervenant : {fiche.data.instructor}</span>}
+      </div>
+      <ul class="when">
+        {slots.map((s) => (
+          <li>
+            <strong>{fmt.day(s.date)}</strong>, {fmt.time(s.start)}–{fmt.time(s.end)}
+          </li>
+        ))}
+      </ul>
+    </header>
+
+    <div class="layout">
+      <div class="prose">
+        <Content />
+
+        {
+          fiche.data.askInClass.length > 0 && (
+            <section class="ask" id="questions-a-poser">
+              <h2>Questions à poser en cours</h2>
+              <ul>
+                {fiche.data.askInClass.map((q) => (
+                  <li>{q}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <Quiz fiche={fiche} />
+
+        <nav class="around" aria-label="Fiches voisines" data-pagefind-ignore>
+          {prev ? <a href={url(`/fiches/${prev.id}/`)}>{prev.data.title}</a> : <span />}
+          {next && <a class="next" href={url(`/fiches/${next.id}/`)}>{next.data.title}</a>}
+        </nav>
+      </div>
+
+      <aside class="side" data-pagefind-ignore>
+        {
+          toc.length > 0 && (
+            <nav aria-label="Sur cette fiche">
+              <p class="side-title">Sur cette fiche</p>
+              <ol>
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+                {fiche.data.askInClass.length > 0 && (
+                  <li>
+                    <a href="#questions-a-poser">Questions à poser</a>
+                  </li>
+                )}
+                {fiche.data.quiz.length > 0 && (
+                  <li>
+                    <a href="#quiz">Quiz</a>
+                  </li>
+                )}
+              </ol>
+            </nav>
+          )
+        }
+        {
+          sameModule.length > 0 && (
+            <nav aria-label="Même module">
+              <p class="side-title">Dans le même module</p>
+              <ul>
+                {sameModule.map((f) => (
+                  <li>
+                    <a href={url(`/fiches/${f.id}/`)}>{f.data.title}</a>
+                    <span>{weekTitle(f.data.week)}</span>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .fiche {
+    padding-top: 2rem;
+  }
+  .crumbs {
+    margin: 0;
+    font-size: var(--t-0);
+    font-weight: 700;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    color: var(--ink-soft);
+  }
+  .crumbs a {
+    color: var(--line);
+  }
+  h1 {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-stretch: 78%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0.75rem 0 0;
+    max-width: 22ch;
+    line-height: 1;
+  }
+  .summary {
+    font-size: var(--t-2);
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    margin: 1rem 0;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .who {
+    font-size: var(--t-0);
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .when {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .when strong {
+    color: var(--ink);
+  }
+  .when li::first-letter {
+    text-transform: uppercase;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) 15rem;
+    justify-content: space-between;
+    gap: 3rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+  .side {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+    display: grid;
+    gap: 2rem;
+    font-size: 0.95rem;
+  }
+  .side-title {
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+  }
+  .side ol,
+  .side ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.4rem;
+    border-left: 2px solid var(--rule);
+  }
+  .side li {
+    padding-left: 0.85rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .side a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .side a:hover {
+    color: var(--line);
+  }
+  .side li span {
+    font-size: var(--t-0);
+    color: var(--ink-soft);
+  }
+  @media (max-width: 60rem) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+      order: -1;
+    }
+    .side nav[aria-label='Sur cette fiche'] {
+      display: none;
+    }
+  }
+
+  /* Corps de fiche (markdown) */
+  .prose :global(h2) {
+    font-size: var(--t-3);
+    font-stretch: 85%;
+    margin: 2.75rem 0 0.75rem;
+    scroll-margin-top: 5rem;
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(h3) {
+    font-size: var(--t-2);
+    margin: 1.75rem 0 0.5rem;
+  }
+  .prose :global(p),
+  .prose :global(li) {
+    line-height: 1.65;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.25rem;
+  }
+  .prose :global(li) {
+    margin-block: 0.3rem;
+  }
+  .prose :global(li::marker) {
+    color: var(--line);
+  }
+  .prose :global(strong) {
+    font-weight: 700;
+  }
+  .prose :global(code) {
+    font-size: 0.9em;
+    background: var(--line-tint);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+  .prose :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 0.75rem 1.25rem;
+    border-left: 5px solid var(--signal);
+    background: var(--surface);
+    border-radius: 0 var(--r-s) var(--r-s) 0;
+  }
+  .prose :global(blockquote p) {
+    margin: 0.25rem 0;
+  }
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 0.95rem;
+    display: block;
+    overflow-x: auto;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .prose :global(th) {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .prose :global(dl) {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ask {
+    margin-top: 2.75rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--line-tint);
+    border-radius: var(--r-m);
+  }
+  .ask h2 {
+    margin-top: 0 !important;
+  }
+  .ask ul {
+    margin: 0;
+  }
+  .around {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+  .around a {
+    font-weight: 700;
+    color: var(--line);
+    max-width: 45%;
+  }
+  .around .next {
+    text-align: right;
+  }
+</style>

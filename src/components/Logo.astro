@@ -1,0 +1,44 @@
+---
+import { existsSync } from 'node:fs';
+import { url } from '../lib/content';
+
+// Emplacement prévu pour un logo officiel : déposer le fichier dans
+// public/brand/logo-ecole.svg (uniquement avec l'accord de l'école).
+const schoolLogo = existsSync(new URL('../../public/brand/logo-ecole.svg', import.meta.url));
+---
+
+<a class="logo" href={url('/')} aria-label="EPSI Gone, accueil">
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="16" fill="var(--line)"></rect>
+    <path d="M8 40 H24 C30 40 30 24 36 24 H56" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"></path>
+    <circle cx="18" cy="40" r="7" fill="var(--line)" stroke="#fff" stroke-width="4"></circle>
+    <circle cx="46" cy="24" r="7" fill="var(--signal)" stroke="#fff" stroke-width="4"></circle>
+  </svg>
+  <span>EPSI Gone</span>
+  {schoolLogo && <img class="school" src={url('/brand/logo-ecole.svg')} alt="" />}
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+  }
+  svg {
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+  }
+  .school {
+    height: 1.6rem;
+    margin-left: 0.4rem;
+    padding-left: 0.8rem;
+    border-left: 1px solid var(--rule);
+  }
+</style>

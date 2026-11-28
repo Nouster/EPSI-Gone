@@ -1,0 +1,303 @@
+---
+import type { Fiche } from '../lib/content';
+interface Props {
+  fiche: Fiche;
+}
+const { fiche } = Astro.props;
+const quiz = fiche.data.quiz;
+const letters = 'ABCDEF';
+const qcmCount = quiz.filter((q) => q.type === 'qcm').length;
+---
+
+{
+  quiz.length > 0 && (
+    <section class="quiz" id="quiz" data-quiz={fiche.id} data-total={qcmCount} data-pagefind-ignore>
+      <header>
+        <h2>Quiz</h2>
+        <p class="intro">
+          {qcmCount} questions à choix et {quiz.length - qcmCount} question{quiz.length - qcmCount > 1 ? 's' : ''}{' '}
+          ouverte{quiz.length - qcmCount > 1 ? 's' : ''}. La correction s'affiche dès que tu réponds.
+        </p>
+        <p class="best" data-best hidden />
+      </header>
+      <ol class="questions">
+        {quiz.map((q, i) => (
+          <li class="q" data-type={q.type} data-answer={q.type === 'qcm' ? q.answer : undefined}>
+            <p class="prompt">
+              <span class="n">{i + 1}</span>
+              {q.question}
+            </p>
+            {q.type === 'qcm' ? (
+              <>
+                <div class="choices" role="group" aria-label={`Question ${i + 1}`}>
+                  {q.choices.map((c, j) => (
+                    <button type="button" class="choice" data-index={j}>
+                      <span class="letter" aria-hidden="true">
+                        {letters[j]}
+                      </span>
+                      <span>{c}</span>
+                    </button>
+                  ))}
+                </div>
+                <div class="feedback" aria-live="polite" hidden>
+                  <strong data-verdict />
+                  <p>{q.explanation}</p>
+                </div>
+              </>
+            ) : (
+              <>
+                <label class="visually-hidden" for={`open-${i}`}>
+                  Ta réponse
+                </label>
+                <textarea id={`open-${i}`} rows="3" placeholder="Écris ta réponse, puis compare-la aux éléments attendus." />
+                <details class="reveal">
+                  <summary>Voir les éléments de réponse</summary>
+                  <p>{q.answer}</p>
+                </details>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+      <footer class="result" data-result hidden aria-live="polite">
+        <p class="score">
+          <span data-score />
+        </p>
+        <p data-comment />
+        <button type="button" class="retry" data-retry>
+          Recommencer le quiz
+        </button>
+      </footer>
+    </section>
+  )
+}
+
+<script>
+  import { readProgress, saveResult } from '../scripts/progress';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
+    const id = root.dataset.quiz!;
+    const total = Number(root.dataset.total);
+    const result = root.querySelector<HTMLElement>('[data-result]')!;
+    const best = root.querySelector<HTMLElement>('[data-best]')!;
+    let answered = 0;
+    let score = 0;
+
+    const showBest = () => {
+      const prev = readProgress()[id];
+      if (prev) {
+        best.hidden = false;
+        best.textContent = `Ton meilleur score : ${prev.score}/${prev.total}`;
+      }
+    };
+    showBest();
+
+    root.querySelectorAll<HTMLElement>('.q[data-type="qcm"]').forEach((q) => {
+      const good = Number(q.dataset.answer);
+      const buttons = [...q.querySelectorAll<HTMLButtonElement>('.choice')];
+      const fb = q.querySelector<HTMLElement>('.feedback')!;
+      buttons.forEach((b) =>
+        b.addEventListener('click', () => {
+          if (q.dataset.done) return;
+          q.dataset.done = '';
+          const picked = Number(b.dataset.index);
+          const ok = picked === good;
+          buttons.forEach((x, j) => {
+            x.disabled = true;
+            if (j === good) x.dataset.state = 'good';
+            else if (j === picked) x.dataset.state = 'bad';
+          });
+          fb.hidden = false;
+          fb.dataset.ok = String(ok);
+          fb.querySelector('[data-verdict]')!.textContent = ok ? 'Bonne réponse.' : 'Pas tout à fait.';
+          answered++;
+          if (ok) score++;
+          if (answered === total) finish();
+        }),
+      );
+    });
+
+    function finish() {
+      result.hidden = false;
+      result.querySelector('[data-score]')!.textContent = `${score}/${total}`;
+      const ratio = score / total;
+      result.querySelector('[data-comment]')!.textContent =
+        ratio === 1
+          ? 'Sans faute. Tu arrives en cours avec une longueur d’avance.'
+          : ratio >= 0.7
+            ? 'Solide. Relis les explications des questions manquées.'
+            : 'Relis les notions clés de la fiche, puis retente le quiz.';
+      saveResult(id, { score, total, at: new Date().toISOString() });
+      showBest();
+    }
+
+    root.querySelector('[data-retry]')!.addEventListener('click', () => {
+      answered = 0;
+      score = 0;
+      result.hidden = true;
+      root.querySelectorAll<HTMLElement>('.q[data-type="qcm"]').forEach((q) => {
+        delete q.dataset.done;
+        q.querySelectorAll<HTMLButtonElement>('.choice').forEach((b) => {
+          b.disabled = false;
+          delete b.dataset.state;
+        });
+        q.querySelector<HTMLElement>('.feedback')!.hidden = true;
+      });
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+</script>
+
+<style>
+  .quiz {
+    margin-top: 3.5rem;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    background: var(--surface);
+    border-radius: var(--r-m);
+    border: 1px solid var(--rule);
+  }
+  .quiz h2 {
+    font-size: var(--t-4);
+    font-stretch: 80%;
+  }
+  .intro,
+  .best {
+    color: var(--ink-soft);
+    margin: 0.4rem 0 0;
+  }
+  .best {
+    color: var(--ok);
+    font-weight: 700;
+  }
+  .questions {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 2rem;
+  }
+  .prompt {
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+    display: flex;
+    gap: 0.75rem;
+    font-size: var(--t-2);
+    line-height: 1.35;
+  }
+  .n {
+    flex: none;
+    font-family: var(--font-display);
+    font-stretch: 75%;
+    color: var(--line);
+    min-width: 1.5rem;
+  }
+  .choices {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 2.25rem;
+  }
+  .choice {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    padding: 0.65rem 0.9rem;
+    background: var(--paper);
+    border: 2px solid transparent;
+    border-radius: var(--r-s);
+    cursor: pointer;
+  }
+  .choice:hover:not(:disabled) {
+    border-color: var(--line);
+  }
+  .choice:disabled {
+    cursor: default;
+  }
+  .letter {
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .choice[data-state='good'] {
+    background: var(--ok-tint);
+    border-color: var(--ok);
+  }
+  .choice[data-state='bad'] {
+    background: var(--ko-tint);
+    border-color: var(--ko);
+  }
+  .choice:disabled:not([data-state]) {
+    opacity: 0.55;
+  }
+  .feedback {
+    margin: 0.75rem 0 0 2.25rem;
+    padding-left: 1rem;
+    border-left: 4px solid var(--ok);
+  }
+  .feedback[data-ok='false'] {
+    border-left-color: var(--ko);
+  }
+  .feedback p {
+    margin: 0.25rem 0 0;
+  }
+  textarea {
+    width: calc(100% - 2.25rem);
+    margin-left: 2.25rem;
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    border: 2px solid var(--rule);
+    border-radius: var(--r-s);
+    padding: 0.65rem 0.9rem;
+    resize: vertical;
+  }
+  .reveal {
+    margin: 0.6rem 0 0 2.25rem;
+  }
+  .reveal summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--line);
+  }
+  .reveal p {
+    margin: 0.5rem 0 0;
+    padding-left: 1rem;
+    border-left: 4px solid var(--line);
+  }
+  .result {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .score {
+    font-family: var(--font-display);
+    font-size: var(--t-5);
+    font-weight: 800;
+    font-stretch: 75%;
+    margin: 0;
+    line-height: 1;
+  }
+  .retry {
+    font: inherit;
+    font-weight: 700;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    border: 2px solid var(--line);
+    background: transparent;
+    color: var(--line);
+    cursor: pointer;
+  }
+  @media (max-width: 34rem) {
+    .choices,
+    .feedback,
+    .reveal {
+      padding-left: 0;
+      margin-left: 0;
+    }
+    textarea {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+</style>

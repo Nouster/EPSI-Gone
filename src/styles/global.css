@@ -1,0 +1,154 @@
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/400-italic.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+
+/*
+  EPSI Gone — système visuel
+  Métaphore : l'alternance comme une ligne de transport.
+  Les semaines d'école sont des stations sur la ligne de l'année.
+*/
+:root {
+  --paper: #f4f6fb;
+  --surface: #ffffff;
+  --ink: #1a1d3a;
+  --ink-soft: #545a7a;
+  --rule: #d9ddeb;
+  --line: #3346d3; /* la ligne école */
+  --line-tint: #e6e9fb;
+  --signal: #ffb21e; /* la semaine qui vient */
+  --signal-ink: #5a3b00;
+  --ok: #157a55;
+  --ok-tint: #e2f4ec;
+  --ko: #c23b3b;
+  --ko-tint: #fbe6e6;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  /* échelle typographique (≈ quarte augmentée sur 17px) */
+  --t-0: 0.8125rem;
+  --t-1: 1.0625rem;
+  --t-2: 1.3125rem;
+  --t-3: 1.75rem;
+  --t-4: 2.5rem;
+  --t-5: clamp(2.75rem, 8vw, 5.25rem);
+
+  --r-s: 6px;
+  --r-m: 14px;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --measure: 68ch;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1126;
+    --surface: #181b36;
+    --ink: #e9ebf8;
+    --ink-soft: #a3a8c6;
+    --rule: #2c3058;
+    --line: #8796ff;
+    --line-tint: #232857;
+    --signal: #ffc04d;
+    --signal-ink: #2b1c00;
+    --ok: #5fd3a5;
+    --ok-tint: #12352a;
+    --ko: #ff8a8a;
+    --ko-tint: #3d1a1f;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--t-1);
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  margin: 0;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), 72rem);
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Pastilles : présentiel / distanciel, type de séance */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  font-size: var(--t-0);
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+  background: var(--surface);
+}
+.chip[data-mode='presentiel'] {
+  color: var(--line);
+  border-color: color-mix(in srgb, var(--line) 35%, transparent);
+  background: var(--line-tint);
+}
+.chip[data-kind='jury'] {
+  color: var(--signal-ink);
+  background: var(--signal);
+  border-color: transparent;
+}
+.chip[data-kind='projet'] {
+  border-style: dashed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
