@@ -12,6 +12,10 @@ Site : https://nouster.github.io/EPSI-Gone/
 
 La progression aux quiz et aux checklists est enregistrée dans le navigateur, sans compte ni serveur.
 
+## Retours des utilisateurs
+
+Chaque fiche propose « Un retour sur cette fiche ? » : les boutons ouvrent un formulaire de ticket GitHub (`.github/ISSUE_TEMPLATE/`) déjà rempli avec la fiche. Les tickets arrivent avec les étiquettes `retour` et `à trier`, puis sont ajoutés automatiquement au GitHub Project pour être triés.
+
 ## Accessibilité
 
 - Objectif WCAG 2.2 niveau AA (essentiel du RGAA).

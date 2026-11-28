@@ -1,0 +1,25 @@
+name: Problème d'affichage ou d'accessibilité
+description: Quelque chose ne s'affiche pas bien, ne marche pas, ou est difficile à utiliser.
+title: "[Site] "
+labels: ["retour", "à trier", "accessibilité"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page concernée
+      description: Rempli automatiquement si tu viens du site.
+    validations:
+      required: true
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que tu essayais de faire, et ce qui s'est passé à la place.
+    validations:
+      required: true
+  - type: input
+    id: equipement
+    attributes:
+      label: Ton équipement
+      description: Facultatif. Téléphone ou ordinateur, navigateur, lecteur d'écran, réglages d'affichage utilisés…
+      placeholder: iPhone, Safari, texte à 150 %

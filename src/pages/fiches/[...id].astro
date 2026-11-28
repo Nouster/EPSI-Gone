@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Quiz from '../../components/Quiz.astro';
+import Feedback from '../../components/Feedback.astro';
 import {
   getWeeks,
   getFiches,
@@ -123,6 +124,8 @@ const sectionsCount = toc.length + (fiche.data.askInClass.length ? 1 : 0) + (fic
         }
 
         <Quiz fiche={fiche} />
+
+        <Feedback title={fiche.data.title} />
 
         <nav class="pager" aria-label="Fiches de la même semaine" data-pagefind-ignore>
           {prev ? <a href={url(`/fiches/${prev.id}/`)}>Fiche précédente : {prev.data.title}</a> : <span />}

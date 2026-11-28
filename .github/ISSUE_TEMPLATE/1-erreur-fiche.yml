@@ -1,0 +1,46 @@
+name: Signaler une erreur dans une fiche
+description: Une notion fausse, une réponse de quiz incorrecte, un lien cassé…
+title: "[Erreur] "
+labels: ["retour", "à trier", "contenu"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps d'améliorer les fiches pour toute la promo 🙏
+        Les fiches sont générées par IA : ton retour aide à les corriger.
+  - type: input
+    id: fiche
+    attributes:
+      label: Fiche concernée
+      description: Rempli automatiquement si tu viens du site.
+      placeholder: https://nouster.github.io/EPSI-Gone/fiches/…
+    validations:
+      required: true
+  - type: dropdown
+    id: endroit
+    attributes:
+      label: Où se trouve l'erreur ?
+      options:
+        - Dans le texte de la fiche
+        - Dans une question ou une réponse du quiz
+        - Dans l'agenda (horaire, salle, modalité…)
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: erreur
+    attributes:
+      label: Qu'est-ce qui est faux ?
+      description: Copie la phrase ou la question concernée si possible.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Correction proposée
+      description: Facultatif, mais ça aide beaucoup.
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Facultatif. Support de cours, norme, article…

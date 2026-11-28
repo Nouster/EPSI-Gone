@@ -1,0 +1,66 @@
+---
+// Encart de retours : ouvre un formulaire de ticket GitHub déjà rempli avec la page concernée.
+interface Props {
+  title: string; // titre de la fiche
+}
+const { title } = Astro.props;
+const REPO = 'https://github.com/Nouster/EPSI-Gone/issues/new';
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const link = (template: string, prefix: string, field: string) =>
+  `${REPO}?${new URLSearchParams({ template, title: `${prefix} ${title}`, [field]: pageUrl })}`;
+
+const actions = [
+  { label: 'Signaler une erreur', href: link('1-erreur-fiche.yml', '[Erreur]', 'fiche') },
+  { label: 'Le cours était différent', href: link('2-cours-different.yml', '[Cours]', 'fiche') },
+  { label: 'Proposer une idée', href: link('3-idee.yml', '[Idée]', 'page') },
+];
+---
+
+<section class="feedback-box" aria-labelledby="feedback-title" data-pagefind-ignore>
+  <h2 id="feedback-title">Un retour sur cette fiche ?</h2>
+  <p class="muted">
+    Les fiches sont générées par IA : tes retours aident à les corriger pour toute la promo. Le formulaire s'ouvre sur
+    GitHub, déjà rempli avec cette fiche.
+  </p>
+  <ul>
+    {
+      actions.map((a) => (
+        <li>
+          <a class="btn" href={a.href}>
+            {a.label}
+            <span class="visually-hidden"> (formulaire GitHub)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .feedback-box {
+    margin-top: 3rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    max-width: var(--measure);
+  }
+  h2 {
+    font-size: 1.2rem;
+  }
+  p {
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .btn {
+    font-size: 0.95rem;
+  }
+</style>

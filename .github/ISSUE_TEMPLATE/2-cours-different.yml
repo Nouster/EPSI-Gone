@@ -1,0 +1,36 @@
+name: Le cours était différent de la fiche
+description: La fiche ne correspondait pas à ce qui a été vu en cours.
+title: "[Cours] "
+labels: ["retour", "à trier", "contenu"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ces retours permettent d'ajuster les prochaines fiches du même module.
+        Ne colle pas de support de cours ni de document interne de l'école : résume avec tes mots.
+  - type: input
+    id: fiche
+    attributes:
+      label: Fiche concernée
+      description: Rempli automatiquement si tu viens du site.
+    validations:
+      required: true
+  - type: textarea
+    id: vu-en-cours
+    attributes:
+      label: Qu'est-ce qui a été vu en cours ?
+      description: Les grands thèmes, les référentiels ou outils abordés.
+    validations:
+      required: true
+  - type: textarea
+    id: manquant
+    attributes:
+      label: Qu'est-ce qui manquait ou était en trop dans la fiche ?
+  - type: dropdown
+    id: utilite
+    attributes:
+      label: La fiche t'a-t-elle quand même aidé à préparer le cours ?
+      options:
+        - Oui, beaucoup
+        - Un peu
+        - Pas vraiment

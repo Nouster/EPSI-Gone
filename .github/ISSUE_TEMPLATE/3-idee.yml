@@ -1,0 +1,23 @@
+name: Proposer une idée
+description: Une fonctionnalité, un type de contenu, une amélioration du site.
+title: "[Idée] "
+labels: ["retour", "à trier", "fonctionnalité"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page concernée
+      description: Facultatif. Rempli automatiquement si tu viens du site.
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Quel est ton besoin ?
+      description: Le problème que tu rencontres ou ce qui te ferait gagner du temps.
+      placeholder: "Quand je révise avant un examen, j'aimerais…"
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ton idée
+      description: Facultatif. Comment tu imagines la solution.
