@@ -7,7 +7,7 @@ import { url } from '../lib/content';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'semaines' | 'modules' | 'recherche' | 'accessibilite';
+  current?: 'semaines' | 'modules' | 'recherche' | 'accessibilite' | 'a-propos';
 }
 const {
   title,
@@ -18,6 +18,7 @@ const fullTitle = title ? `${title} | EPSI Gone` : 'EPSI Gone';
 const nav = [
   { key: 'semaines', href: '/semaines/', label: 'Semaines' },
   { key: 'modules', href: '/modules/', label: 'Modules' },
+  { key: 'a-propos', href: '/a-propos/', label: 'À propos' },
 ] as const;
 ---
 
@@ -36,6 +37,7 @@ const nav = [
       try {
         var p = JSON.parse(localStorage.getItem('epsi-gone:prefs') || '{}');
         for (var k in p) document.documentElement.dataset[k] = p[k];
+        if (localStorage.getItem('epsi-gone:about-dismissed')) document.documentElement.dataset.about = 'hidden';
       } catch (e) {}
     </script>
   </head>
@@ -81,11 +83,12 @@ const nav = [
           <li>
             <button type="button" class="link-btn" data-open-settings aria-haspopup="dialog">Paramètres d'affichage</button>
           </li>
+          <li><a href={url('/a-propos/')}>À propos</a></li>
           <li><a href={url('/accessibilite/')}>Accessibilité : partiellement conforme</a></li>
           <li><a href="https://github.com/Nouster/EPSI-Gone">Code source</a></li>
         </ul>
         <p class="muted">
-          Fiches de préparation générées chaque semaine, à compléter par le cours lui-même. Vérifie ton emploi du temps HYP
+          Fiches de préparation générées par IA chaque semaine : elles préparent le cours sans le remplacer. Vérifie ton emploi du temps HYP
           pour d'éventuels changements. Projet d'étudiant à but non commercial ; logo de l'EPSI utilisé avec l'accord de l'école.
         </p>
       </div>

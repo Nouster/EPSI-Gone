@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/content';
+---
+
+<Base title="À propos" current="a-propos" description="L'objectif d'EPSI Gone, son fonctionnement et ses limites.">
+  <main id="contenu" tabindex="-1" class="wrap page">
+    <nav aria-label="Fil d'Ariane" class="crumbs"><ol><li><a href={url('/')}>Accueil</a></li><li aria-current="page">À propos</li></ol></nav>
+    <h1>À propos d'EPSI Gone</h1>
+    <p class="lede">Arriver en cours en sachant déjà de quoi on va parler.</p>
+
+    <div class="prose">
+      <h2>L'objectif</h2>
+      <p>
+        En alternance, les semaines à l'école passent vite et les sujets changent tous les jours. EPSI Gone aide à <strong>préparer chaque cours en amont</strong> : comprendre les notions clés, situer les référentiels dont on va
+        parler, venir avec des questions pertinentes. Puis à <strong>réviser</strong> grâce aux quiz, module par module,
+        tout au long de l'année.
+      </p>
+
+      <h2>Comment ça marche</h2>
+      <ol>
+        <li>L'emploi du temps de la promotion M2 EISI DEV sert de point de départ.</li>
+        <li>
+          Chaque dimanche, une fiche est préparée pour chaque matière de la semaine de cours qui commence huit jours plus
+          tard : objectifs probables, notions et vocabulaire, référentiels, exemples en entreprise, questions à poser et
+          quiz.
+        </li>
+        <li>
+          Les fiches sont vérifiées automatiquement (format, cohérence, accessibilité), puis publiées sur ce site. Un mail
+          de rappel est envoyé.
+        </li>
+      </ol>
+      <p>
+        Les séances de projet ont une checklist d'avancement à cocher, et les soutenances une fiche de préparation à
+        l'oral.
+      </p>
+
+      <h2>À savoir avant d'utiliser les fiches</h2>
+      <div class="warning">
+        <p>
+          <strong>Les fiches sont générées par une intelligence artificielle</strong>, à partir de l'intitulé du cours et
+          de recherches sur le sujet. Elles servent à préparer le cours, pas à le remplacer, et peuvent contenir des
+          erreurs ou ne pas correspondre exactement au contenu de l'intervenant. <strong>Le cours fait foi.</strong>
+        </p>
+      </div>
+      <p>
+        L'emploi du temps affiché peut aussi avoir changé depuis sa publication : vérifie toujours ton planning officiel.
+      </p>
+
+      <h2>Confidentialité</h2>
+      <ul>
+        <li>Les intervenants n'apparaissent que par leurs initiales.</li>
+        <li>Pas de compte, pas de cookie de suivi, pas de mesure d'audience.</li>
+        <li>
+          Ta progression aux quiz, tes checklists et tes réglages d'affichage restent enregistrés dans ton navigateur, sur
+          ton appareil. Ils ne sont envoyés nulle part.
+        </li>
+      </ul>
+
+      <h2>Le projet</h2>
+      <p>
+        EPSI Gone est un projet d'étudiant à but non commercial. Le logo de l'EPSI est utilisé avec l'accord de l'école.
+        Le site est construit avec Astro, la recherche utilise Pagefind, et il est publié sur GitHub Pages à chaque mise à
+        jour. Il vise le niveau AA des règles d'accessibilité WCAG 2.2 : voir la page <a href={url('/accessibilite/')}>Accessibilité</a>.
+      </p>
+      <p>Le <a href="https://github.com/Nouster/EPSI-Gone">code source est public sur GitHub</a>.</p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .page {
+    padding-top: 2rem;
+  }
+  h1 {
+    margin-top: 1rem;
+  }
+  .lede {
+    margin-top: 0.6rem;
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+  .prose {
+    max-width: var(--measure);
+  }
+  .prose h2 {
+    font-size: 1.45rem;
+    margin-top: 2.5rem;
+  }
+  .prose p,
+  .prose ul,
+  .prose ol {
+    margin-top: var(--para-gap);
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.4rem;
+  }
+  .prose li + li {
+    margin-top: 0.4rem;
+  }
+  .warning {
+    margin-top: var(--para-gap);
+    padding: 1rem 1.25rem;
+    background: var(--notice-bg);
+    color: var(--notice-text);
+    border: 1px solid var(--notice-text);
+    border-radius: var(--radius-l);
+  }
+  .warning p {
+    margin: 0;
+  }
+</style>

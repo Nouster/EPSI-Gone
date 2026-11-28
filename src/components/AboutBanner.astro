@@ -1,0 +1,75 @@
+---
+import { url } from '../lib/content';
+// Encart de présentation sur l'accueil. Masquable ; le choix est mémorisé sur l'appareil
+// (le script en <head> pose data-about="hidden" sur <html> pour éviter tout flash).
+---
+
+<section class="about-banner" aria-labelledby="about-banner-title">
+  <div class="text">
+    <h2 id="about-banner-title">Arriver en cours en sachant déjà de quoi on va parler.</h2>
+    <p>
+      Chaque semaine, une fiche de préparation et un quiz pour chaque matière du M2 EISI DEV, publiés huit jours avant
+      les cours. <a href={url('/a-propos/')}>En savoir plus sur le projet</a>
+    </p>
+  </div>
+  <button type="button" class="close" data-about-close aria-label="Masquer cette présentation">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </button>
+</section>
+
+<script>
+  document.querySelector('[data-about-close]')?.addEventListener('click', () => {
+    try {
+      localStorage.setItem('epsi-gone:about-dismissed', '1');
+    } catch {}
+    document.documentElement.dataset.about = 'hidden';
+    // Le focus repart vers le titre de la semaine
+    document.querySelector<HTMLElement>('#contenu h1')?.setAttribute('tabindex', '-1');
+    document.querySelector<HTMLElement>('#contenu h1')?.focus();
+  });
+</script>
+
+<style>
+  .about-banner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    padding: 1rem 1rem 1rem 1.25rem;
+    background: var(--accent-tint);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+  }
+  :global([data-about='hidden']) .about-banner {
+    display: none;
+  }
+  h2 {
+    font-size: 1.1rem;
+  }
+  p {
+    margin-top: 0.3rem;
+    max-width: var(--measure);
+  }
+  .close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: var(--bg);
+  }
+  @media (forced-colors: active) {
+    .about-banner {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import Agenda from './Agenda.astro';
 import FicheList from './FicheList.astro';
+import AboutBanner from './AboutBanner.astro';
 import { fichesOfWeek, weekTitle, url, type Week, type Fiche } from '../lib/content';
 
 interface Props {
@@ -30,6 +31,8 @@ const i = weeks.indexOf(week);
 const prev = weeks[i - 1];
 const next = weeks[i + 1];
 ---
+
+{home && <AboutBanner />}
 
 <nav aria-label="Fil d'Ariane" class="crumbs">
   <ol>
