@@ -1,0 +1,18 @@
+start: "2026-09-28"
+days:
+  - date: "2026-09-28"
+    slots:
+      - { start: "09:00", end: "16:00", subject: "Gouvernance et performance d'un S.I", instructor: "N.L.-R.", mode: distanciel, kind: cours, fiche: "2026-09-28/gouvernance-performance-si" }
+  - date: "2026-09-29"
+    slots:
+      - { start: "09:00", end: "17:00", subject: "Ingénierie des besoins", instructor: "J.E.", mode: presentiel, kind: cours, fiche: "2026-09-28/ingenierie-besoins" }
+  - date: "2026-09-30"
+    slots:
+      - { start: "09:00", end: "17:00", subject: "Audit et contrôle de la sécurité d'un S.I", instructor: "J.E.", mode: presentiel, kind: cours, fiche: "2026-09-28/audit-securite-si" }
+  - date: "2026-10-01"
+    slots:
+      - { start: "09:00", end: "17:00", subject: "Ingénierie des besoins", instructor: "J.E.", mode: distanciel, kind: cours, fiche: "2026-09-28/ingenierie-besoins" }
+  - date: "2026-10-02"
+    slots:
+      - { start: "09:00", end: "16:00", subject: "Classe inversée – Gouvernance et performance d'un S.I", mode: distanciel, kind: cours, fiche: "2026-09-28/gouvernance-performance-si" }
+      - { start: "16:00", end: "18:00", subject: "Autonomie – Gouvernance et performance d'un S.I", mode: distanciel, kind: projet, fiche: "2026-09-28/gouvernance-performance-si" }

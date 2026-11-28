@@ -47,14 +47,15 @@ const modes = [...new Set(slots.map((s) => s.mode))];
 <Base title={fiche.data.title} description={fiche.data.summary} current="semaines">
   <article class="wrap fiche" data-pagefind-body>
     <header class="head">
-      <p class="crumbs">
+      <p class="crumbs" data-pagefind-ignore>
         <a href={url(`/semaines/${week.data.start}/`)}>{weekTitle(week.data.start)}</a>
         <span aria-hidden="true">/</span>
-        <a href={url(`/modules/${fiche.data.module}/`)} data-pagefind-filter="module">{fiche.data.moduleTitle}</a>
+        <a href={url(`/modules/${fiche.data.module}/`)}>{fiche.data.moduleTitle}</a>
       </p>
+      <span hidden data-pagefind-filter="module">{fiche.data.moduleTitle}</span>
       <h1>{fiche.data.title}</h1>
       <p class="summary">{fiche.data.summary}</p>
-      <div class="facts">
+      <div class="facts" data-pagefind-ignore>
         {fiche.data.kind !== 'cours' && (
           <span class="chip" data-kind={fiche.data.kind}>
             {KIND_LABEL[fiche.data.kind]}
@@ -67,7 +68,7 @@ const modes = [...new Set(slots.map((s) => s.mode))];
         ))}
         {fiche.data.instructor && <span class="who">Intervenant : {fiche.data.instructor}</span>}
       </div>
-      <ul class="when">
+      <ul class="when" data-pagefind-ignore>
         {slots.map((s) => (
           <li>
             <strong>{fmt.day(s.date)}</strong>, {fmt.time(s.start)}–{fmt.time(s.end)}
