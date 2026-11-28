@@ -35,3 +35,26 @@ export function saveChecklist(id: string, checked: number[]) {
   all[id] = checked;
   save(CHECKS, all);
 }
+
+// Quiz en cours : sauvegardé à chaque réponse, effacé à la fin du quiz.
+export type QuizState = {
+  version: string;
+  mode: 'immediate' | 'exam';
+  current: number;
+  answers: (number | null)[];
+  validated: boolean[];
+  open: Record<string, string>;
+  updatedAt: string;
+};
+const STATE = (id: string) => `epsi-gone:quiz-en-cours:${id}`;
+
+export function readQuizState(id: string): QuizState | null {
+  const st = load<QuizState | null>(STATE(id), null);
+  return st && Array.isArray(st.answers) && Array.isArray(st.validated) ? st : null;
+}
+export const saveQuizState = (id: string, st: QuizState) => save(STATE(id), st);
+export function clearQuizState(id: string) {
+  try {
+    localStorage.removeItem(STATE(id));
+  } catch {}
+}

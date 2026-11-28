@@ -222,6 +222,10 @@
 *::after {
   box-sizing: border-box;
 }
+/* Un élément masqué l'est toujours, même si une classe lui donne un display */
+[hidden] {
+  display: none !important;
+}
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 1rem;
