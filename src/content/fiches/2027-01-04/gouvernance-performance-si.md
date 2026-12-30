@@ -118,13 +118,13 @@ Après la **gouvernance** (septembre) et la **mesure de la performance** (novemb
 
 ## Séances en autonomie (jeudi et vendredi, 17 h-19 h)
 
-Points à préparer et checklist d'avancement :
+Points à préparer pour rédiger ton SLA :
 
-- [ ] Choisir un service réel ou fictif (ton application en entreprise, par exemple) et définir son périmètre.
-- [ ] Construire la matrice de priorités impact × urgence et les délais associés.
-- [ ] Fixer la disponibilité cible, les plages de service et les fenêtres de maintenance ; calculer l'indisponibilité tolérée.
-- [ ] Définir RPO et RTO et les justifier par le besoin métier.
-- [ ] Identifier au moins un OLA interne et un contrat fournisseur qui soutiennent le SLA.
-- [ ] Proposer cinq à huit indicateurs avec source, fréquence et responsable.
-- [ ] Ajouter au moins un indicateur d'expérience utilisateur (type XLA).
-- [ ] Relire : chaque engagement est-il mesurable et vérifiable ?
+- Choisir un service réel ou fictif (ton application en entreprise, par exemple) et définir son périmètre.
+- Construire la matrice de priorités impact × urgence et les délais associés.
+- Fixer la disponibilité cible, les plages de service et les fenêtres de maintenance ; calculer l'indisponibilité tolérée.
+- Définir RPO et RTO et les justifier par le besoin métier.
+- Identifier au moins un OLA interne et un contrat fournisseur qui soutiennent le SLA.
+- Proposer cinq à huit indicateurs avec source, fréquence et responsable.
+- Ajouter au moins un indicateur d'expérience utilisateur (type XLA).
+- Relire : chaque engagement est-il mesurable et vérifiable ?
