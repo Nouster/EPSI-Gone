@@ -90,6 +90,8 @@ Réutilise ces slugs pour qu'une matière reste regroupée sur l'année :
 | `open-innovation` | Projet Open Innovation |
 | `lean-it` | Amélioration continue – Lean IT |
 | `bpm-cartographie` | Architecture processus métier & cartographie d'un S.I |
+| `pilotage-projet` | Pilotage d'un projet (approche classique) |
+| `informatique-responsable-rse` | Informatique responsable & RSE |
 
 ## Règles d'accessibilité du contenu
 
