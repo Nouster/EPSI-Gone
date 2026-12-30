@@ -1,0 +1,20 @@
+start: "2027-01-04"
+days:
+  - date: "2027-01-04"
+    slots:
+      - { start: "09:00", end: "17:00", subject: "Pilotage d'un projet (approche classique)", instructor: "C.C.", mode: presentiel, kind: cours, fiche: "2027-01-04/pilotage-projet" }
+  - date: "2027-01-05"
+    slots:
+      - { start: "09:00", end: "17:00", subject: "Informatique responsable & RSE", instructor: "S.M.", mode: presentiel, kind: cours, fiche: "2027-01-04/informatique-responsable-rse" }
+  - date: "2027-01-06"
+    slots:
+      - { start: "08:00", end: "17:00", subject: "Performance S.I : approches ITIL, SLA…", instructor: "L.R.", mode: presentiel, kind: cours, fiche: "2027-01-04/gouvernance-performance-si" }
+  - date: "2027-01-07"
+    slots:
+      - { start: "08:00", end: "12:00", subject: "Autonomie – Architecture processus métier & cartographie d'un S.I (outil BPM)", mode: distanciel, kind: projet, fiche: "2027-01-04/bpm-cartographie" }
+      - { start: "13:00", end: "17:00", subject: "Architecture processus métier & cartographie d'un S.I (outil BPM)", instructor: "L.R.", mode: distanciel, kind: cours, fiche: "2027-01-04/bpm-cartographie" }
+      - { start: "17:00", end: "19:00", subject: "Autonomie – Performance S.I", mode: distanciel, kind: projet, fiche: "2027-01-04/gouvernance-performance-si" }
+  - date: "2027-01-08"
+    slots:
+      - { start: "09:00", end: "17:00", subject: "Pilotage d'un projet (approche classique)", instructor: "C.C.", mode: distanciel, kind: cours, fiche: "2027-01-04/pilotage-projet" }
+      - { start: "17:00", end: "19:00", subject: "Autonomie – Performance S.I", mode: distanciel, kind: projet, fiche: "2027-01-04/gouvernance-performance-si" }
