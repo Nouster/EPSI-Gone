@@ -108,12 +108,12 @@ En décembre, tu as appris à **modéliser** en BPMN et à construire les quatre
 
 ## Matinée en autonomie (jeudi, 8 h-12 h)
 
-Checklist d'avancement avant la séance de l'après-midi :
+À préparer avant la séance de l'après-midi :
 
-- [ ] Reprendre le processus AS-IS modélisé en décembre et vérifier les conventions BPMN (nommage, passerelles refermées, événements).
-- [ ] Estimer pour chaque activité sa durée et le temps d'attente, puis calculer la durée de cycle.
-- [ ] Classer les activités : à valeur, nécessaires sans valeur, sans valeur.
-- [ ] Repérer au moins une règle métier à extraire dans une table DMN et la rédiger.
-- [ ] Modéliser un premier TO-BE et lister les gains attendus.
-- [ ] Noter les impacts sur la cartographie applicative (interfaces, applications à créer ou retirer).
-- [ ] Préparer deux ou trois questions sur l'outil BPM pour l'après-midi.
+- Reprendre le processus AS-IS modélisé en décembre et vérifier les conventions BPMN (nommage, passerelles refermées, événements).
+- Estimer pour chaque activité sa durée et le temps d'attente, puis calculer la durée de cycle.
+- Classer les activités : à valeur, nécessaires sans valeur, sans valeur.
+- Repérer au moins une règle métier à extraire dans une table DMN et la rédiger.
+- Modéliser un premier TO-BE et lister les gains attendus.
+- Noter les impacts sur la cartographie applicative (interfaces, applications à créer ou retirer).
+- Préparer deux ou trois questions sur l'outil BPM pour l'après-midi.
